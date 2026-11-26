@@ -207,6 +207,7 @@ test("karma route supports theme switching without losing the showcase", async (
 	await expect(page.getByRole("heading", { level: 1, name: "Karma" })).toBeVisible();
 	await expect(page.getByText("A colorful VS Code theme")).toBeVisible();
 	await expect(page.getByRole("link", { name: "Install from VS Code marketplace" })).toBeVisible();
+	await expect(page.getByRole("link", { name: "Create a code image" })).toBeVisible();
 	await expect(page.getByRole("link", { name: "View source" })).toBeVisible();
 	await expect(page.getByRole("switch")).toBeVisible();
 	await expect(page.getByAltText("Karma theme screenshot for React")).toBeVisible();
