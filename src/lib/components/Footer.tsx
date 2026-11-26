@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { type HTMLAttributes } from "react";
 import { FaRegStar } from "react-icons/fa";
 import { VscRepoForked } from "react-icons/vsc";
@@ -36,6 +37,10 @@ export const Footer = ({ children, className, gitHubStats }: FooterProps) => {
 				<a className="link-base" href="https://github.com/sreetamdas/sreetamdas.com">
 					GitHub
 				</a>{" "}
+				&bull;{" "}
+				<Link className="link-base" to="/code-image">
+					Code image
+				</Link>{" "}
 				<span className="hidden md:inline-block">&bull;</span> <br className="md:hidden" />
 				Find me on{" "}
 				<a className="link-base" href="https://twitter.com/_SreetamDas">

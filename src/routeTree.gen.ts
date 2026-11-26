@@ -22,6 +22,7 @@ import { Route as mainKeebsRouteRouteImport } from './routes/(main)/keebs/route'
 import { Route as mainNewsletterRouteRouteImport } from './routes/(main)/newsletter/route'
 import { Route as mainRwcRouteRouteImport } from './routes/(main)/rwc/route'
 import { Route as mainStatsRouteRouteImport } from './routes/(main)/stats/route'
+import { Route as pureCodeImageRouteRouteImport } from './routes/(pure)/code-image/route'
 import { Route as pureFancyPantsRouteRouteImport } from './routes/(pure)/fancy-pants/route'
 import { Route as pureResumeRouteRouteImport } from './routes/(pure)/resume/route'
 import { Route as pureVersionRouteRouteImport } from './routes/(pure)/version/route'
@@ -115,6 +116,11 @@ const mainStatsRouteRoute = mainStatsRouteRouteImport.update({
   id: '/stats',
   path: '/stats',
   getParentRoute: () => mainRouteRoute,
+} as any)
+const pureCodeImageRouteRoute = pureCodeImageRouteRouteImport.update({
+  id: '/code-image',
+  path: '/code-image',
+  getParentRoute: () => pureRouteRoute,
 } as any)
 const pureFancyPantsRouteRoute = pureFancyPantsRouteRouteImport.update({
   id: '/fancy-pants',
@@ -285,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/newsletter': typeof mainNewsletterRouteRouteWithChildren
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
+  '/code-image': typeof pureCodeImageRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
   '/resume': typeof pureResumeRouteRoute
   '/version': typeof pureVersionRouteRoute
@@ -326,6 +333,7 @@ export interface FileRoutesByTo {
   '/keebs': typeof mainKeebsRouteRoute
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
+  '/code-image': typeof pureCodeImageRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
   '/resume': typeof pureResumeRouteRoute
   '/version': typeof pureVersionRouteRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/(main)/newsletter': typeof mainNewsletterRouteRouteWithChildren
   '/(main)/rwc': typeof mainRwcRouteRoute
   '/(main)/stats': typeof mainStatsRouteRoute
+  '/(pure)/code-image': typeof pureCodeImageRouteRoute
   '/(pure)/fancy-pants': typeof pureFancyPantsRouteRoute
   '/(pure)/resume': typeof pureResumeRouteRoute
   '/(pure)/version': typeof pureVersionRouteRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/rwc'
     | '/stats'
+    | '/code-image'
     | '/fancy-pants'
     | '/resume'
     | '/version'
@@ -456,6 +466,7 @@ export interface FileRouteTypes {
     | '/keebs'
     | '/rwc'
     | '/stats'
+    | '/code-image'
     | '/fancy-pants'
     | '/resume'
     | '/version'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/(main)/newsletter'
     | '/(main)/rwc'
     | '/(main)/stats'
+    | '/(pure)/code-image'
     | '/(pure)/fancy-pants'
     | '/(pure)/resume'
     | '/(pure)/version'
@@ -643,6 +655,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/stats'
       preLoaderRoute: typeof mainStatsRouteRouteImport
       parentRoute: typeof mainRouteRoute
+    }
+    '/(pure)/code-image': {
+      id: '/(pure)/code-image'
+      path: '/code-image'
+      fullPath: '/code-image'
+      preLoaderRoute: typeof pureCodeImageRouteRouteImport
+      parentRoute: typeof pureRouteRoute
     }
     '/(pure)/fancy-pants': {
       id: '/(pure)/fancy-pants'
@@ -949,12 +968,14 @@ const mainRouteRouteWithChildren = mainRouteRoute._addFileChildren(
 )
 
 interface pureRouteRouteChildren {
+  pureCodeImageRouteRoute: typeof pureCodeImageRouteRoute
   pureFancyPantsRouteRoute: typeof pureFancyPantsRouteRoute
   pureResumeRouteRoute: typeof pureResumeRouteRoute
   pureVersionRouteRoute: typeof pureVersionRouteRoute
 }
 
 const pureRouteRouteChildren: pureRouteRouteChildren = {
+  pureCodeImageRouteRoute: pureCodeImageRouteRoute,
   pureFancyPantsRouteRoute: pureFancyPantsRouteRoute,
   pureResumeRouteRoute: pureResumeRouteRoute,
   pureVersionRouteRoute: pureVersionRouteRoute,

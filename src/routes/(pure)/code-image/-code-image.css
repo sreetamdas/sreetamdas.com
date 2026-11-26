@@ -1,0 +1,290 @@
+/* Route-local editor and export-frame styles. This stylesheet is loaded only
+ * with the lazy client editor, so ordinary site pages never pay for it. */
+
+.code-image-frame {
+	--ci-background: #0a0e14;
+	--ci-header: #1c2025;
+	--ci-border: #282d35;
+	--ci-text: #f7f1ff;
+	--ci-muted: #b4b0bd;
+	--ci-gutter: #8b8694;
+	--ci-placeholder: #8b8694;
+	--ci-focus: #a86efd;
+	--ci-selection: rgb(183 182 192 / 30%);
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--ci-border);
+	border-radius: var(--radius-global);
+	background: var(--ci-background);
+	color: var(--ci-text);
+	box-shadow:
+		0 18px 45px -28px rgb(0 0 0 / 55%),
+		0 3px 10px -6px rgb(0 0 0 / 35%);
+	isolation: isolate;
+}
+
+.code-image-frame-header {
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 0.625rem;
+	border-bottom: 1px solid var(--ci-border);
+	padding: 0 1rem;
+	background: var(--ci-header);
+	color: var(--ci-muted);
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.code-image-editor {
+	--ci-gutter-gap: 0.875rem;
+	background: var(--ci-background);
+}
+
+.code-image-code-area {
+	position: relative;
+	min-width: 0;
+}
+
+.code-image-preview,
+.code-image-textarea {
+	margin: 0;
+	border: 0;
+	padding: 0;
+	font-family: var(--font-mono);
+	font-size: 1rem;
+	font-variant-ligatures: contextual;
+	letter-spacing: 0;
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+	tab-size: 2;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.code-image-preview {
+	min-width: 0;
+	color: var(--ci-text);
+}
+
+.code-image-line {
+	display: grid;
+	min-height: 1.65rem;
+	column-gap: var(--ci-gutter-gap);
+}
+
+.code-image-line-number {
+	color: var(--ci-gutter);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	user-select: none;
+}
+
+.code-image-line-content {
+	min-width: 0;
+}
+
+.code-image-textarea {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	resize: none;
+	overflow: hidden;
+	outline: none;
+	background: transparent;
+	caret-color: var(--ci-text);
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+
+.code-image-textarea::placeholder {
+	color: var(--ci-placeholder);
+	-webkit-text-fill-color: var(--ci-placeholder);
+}
+
+.code-image-textarea::selection {
+	background: var(--ci-selection);
+	-webkit-text-fill-color: var(--ci-text);
+}
+
+.code-image-textarea:focus-visible {
+	outline: 2px dashed var(--ci-focus);
+	outline-offset: 4px;
+}
+
+.code-image-button {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border: 1px solid color-mix(in srgb, var(--color-foreground) 24%, transparent);
+	border-radius: var(--radius-global);
+	padding: 0 1rem;
+	background: transparent;
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 600;
+	transition:
+		background-color var(--transition-duration) ease,
+		border-color var(--transition-duration) ease,
+		transform var(--transition-duration) ease;
+}
+
+.code-image-button:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+	background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+}
+
+.code-image-button:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.code-image-button:focus-visible,
+.code-image-scale-control:focus-within,
+.code-image-field input:focus-visible,
+.code-image-field select:focus-visible {
+	outline: 2px dashed var(--color-secondary);
+	outline-offset: 2px;
+}
+
+.code-image-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+.code-image-button-primary {
+	border-color: var(--color-primary);
+	background: var(--color-primary);
+	color: var(--color-background);
+}
+
+.code-image-button-primary:hover:not(:disabled) {
+	border-color: var(--color-primary);
+	background: color-mix(in srgb, var(--color-primary) 88%, var(--color-foreground));
+}
+
+.code-image-scale-control {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	border: 1px solid color-mix(in srgb, var(--color-foreground) 24%, transparent);
+	border-radius: var(--radius-global);
+	color: var(--color-foreground);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.code-image-scale-control label {
+	padding-left: 0.875rem;
+	color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+}
+
+.code-image-scale-control select {
+	min-height: 42px;
+	border: 0;
+	border-left: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent);
+	border-radius: 0 var(--radius-global) var(--radius-global) 0;
+	padding: 0 1.75rem 0 0.65rem;
+	background: transparent;
+	color: var(--color-foreground);
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+}
+
+.code-image-field {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.code-image-field label,
+.code-image-field legend {
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.code-image-field input:not([type="range"]),
+.code-image-field select {
+	min-height: 44px;
+	width: 100%;
+	border: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent);
+	border-radius: var(--radius-global);
+	padding: 0 0.75rem;
+	background: var(--color-background);
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+}
+
+.code-image-field input::placeholder {
+	color: color-mix(in srgb, var(--color-foreground) 65%, transparent);
+}
+
+.code-image-field input:disabled,
+.code-image-field select:disabled {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+.code-image-range {
+	width: 100%;
+	accent-color: var(--color-primary);
+	cursor: pointer;
+}
+
+.code-image-switch {
+	position: relative;
+	width: 42px;
+	height: 25px;
+	flex: 0 0 auto;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+	cursor: pointer;
+	transition: background-color var(--transition-duration) ease;
+}
+
+.code-image-switch[data-checked] {
+	background: var(--color-primary);
+}
+
+.code-image-switch:focus-visible {
+	outline: 2px dashed var(--color-secondary);
+	outline-offset: 2px;
+}
+
+.code-image-switch-thumb {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 21px;
+	height: 21px;
+	border-radius: 999px;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+	transition: transform var(--transition-duration) ease;
+}
+
+.code-image-switch[data-checked] .code-image-switch-thumb {
+	transform: translateX(17px);
+}
+
+@media (max-width: 639px) {
+	.code-image-frame-header {
+		padding: 0 0.75rem;
+	}
+
+	.code-image-editor {
+		--ci-gutter-gap: 0.625rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.code-image-button,
+	.code-image-switch,
+	.code-image-switch-thumb {
+		transition: none;
+	}
+}

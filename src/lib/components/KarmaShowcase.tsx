@@ -1,6 +1,7 @@
 "use client";
 
 import { Switch } from "@base-ui/react/switch";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Image } from "@/lib/components/Image";
@@ -54,13 +55,17 @@ export const KarmaShowcase = ({ examples }: Props) => {
 					</div>
 				))}
 			</div>
-			<div className="flex justify-center gap-20 py-10">
+			<div className="flex flex-wrap justify-center gap-x-8 gap-y-3 py-10">
 				<a
 					className="link-base"
 					href="https://marketplace.visualstudio.com/items?itemName=SreetamD.karma"
 				>
 					Install from VS Code marketplace
 				</a>
+
+				<Link className="link-base" to="/code-image">
+					Create a code image
+				</Link>
 
 				<a className="link-base" href="https://github.com/sreetamdas/karma">
 					View source
