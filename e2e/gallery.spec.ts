@@ -108,6 +108,7 @@ test("keebs gallery is keyboard accessible with captions and stable images", asy
 
 	// Keyboard navigation moves the caption and announces it.
 	// Arrow keys work from the focused navigation controls.
+	await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 	const before = await gallery.locator("figcaption").innerText();
 	const nextButton = page.getByRole("button", { name: /next keyboard/i });
 	await nextButton.focus();
