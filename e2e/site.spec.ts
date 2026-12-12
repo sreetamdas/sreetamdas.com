@@ -257,7 +257,8 @@ test("karma swatches stay black-labelled and keyboard-copyable with no overflow 
 
 	await pinkSwatch.focus();
 	await page.keyboard.press("Enter");
-	await expect(page.getByRole("status")).toContainText("#FC618D");
+	const copyStatus = page.getByRole("status").filter({ hasText: "Copied" });
+	await expect(copyStatus).toContainText("#FC618D");
 	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("#FC618D");
 
 	const themeSwitch = page.getByRole("switch");
@@ -268,7 +269,7 @@ test("karma swatches stay black-labelled and keyboard-copyable with no overflow 
 	expect(lightLabelColor).toBe("rgb(0, 0, 0)");
 	await blueSwatch.focus();
 	await page.keyboard.press("Enter");
-	await expect(page.getByRole("status")).toContainText("#5688C7");
+	await expect(copyStatus).toContainText("#5688C7");
 	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("#5688C7");
 
 	await page.evaluate(() => document.documentElement.setAttribute("data-color-scheme", "dark"));
