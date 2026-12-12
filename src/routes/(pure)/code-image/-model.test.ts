@@ -2,8 +2,12 @@ import { describe, expect, test } from "vitest";
 
 import {
 	calculateExportSize,
+	CODE_IMAGE_BLANK_EXPORT_MESSAGE,
 	CODE_IMAGE_LANGUAGES,
 	createDefaultDraft,
+	getCodeImageFilenameExtension,
+	hasCodeImageContent,
+	inferCodeImageLanguageFromFilename,
 	MAX_CODE_LENGTH,
 	MAX_EXPORT_AREA,
 	MAX_EXPORT_DIMENSION,
@@ -70,5 +74,52 @@ describe("code-image export helpers", () => {
 		expect(sanitizeDownloadFilename("../../my snippet.ts")).toBe("my-snippet.ts.png");
 		expect(sanitizeDownloadFilename("already.png")).toBe("already.png");
 		expect(sanitizeDownloadFilename("   ")).toBe("karma-snippet.png");
+	});
+});
+
+describe("code-image blank export guard", () => {
+	test("detects blank and whitespace-only snippets", () => {
+		expect(hasCodeImageContent("")).toBe(false);
+		expect(hasCodeImageContent("   \n\t  ")).toBe(false);
+		expect(hasCodeImageContent("const value = 1")).toBe(true);
+		expect(hasCodeImageContent("  x  ")).toBe(true);
+	});
+
+	test("exposes a useful blank export message", () => {
+		expect(CODE_IMAGE_BLANK_EXPORT_MESSAGE).toMatch(/add some code/i);
+	});
+});
+
+describe("code-image filename language inference", () => {
+	test("extracts a normalized extension", () => {
+		expect(getCodeImageFilenameExtension("snippet.ts")).toBe("ts");
+		expect(getCodeImageFilenameExtension("Snippet.PY")).toBe("py");
+		expect(getCodeImageFilenameExtension("demo")).toBeNull();
+		expect(getCodeImageFilenameExtension("   ")).toBeNull();
+		expect(getCodeImageFilenameExtension(".eslintrc")).toBeNull();
+	});
+
+	test("infers curated languages from known extensions", () => {
+		expect(inferCodeImageLanguageFromFilename("snippet.ts")).toBe("typescript");
+		expect(inferCodeImageLanguageFromFilename("view.tsx")).toBe("tsx");
+		expect(inferCodeImageLanguageFromFilename("app.js")).toBe("javascript");
+		expect(inferCodeImageLanguageFromFilename("view.jsx")).toBe("jsx");
+		expect(inferCodeImageLanguageFromFilename("main.py")).toBe("python");
+		expect(inferCodeImageLanguageFromFilename("data.json")).toBe("json");
+		expect(inferCodeImageLanguageFromFilename("index.html")).toBe("html");
+		expect(inferCodeImageLanguageFromFilename("styles.css")).toBe("css");
+		expect(inferCodeImageLanguageFromFilename("run.sh")).toBe("bash");
+		expect(inferCodeImageLanguageFromFilename("notes.md")).toBe("markdown");
+		expect(inferCodeImageLanguageFromFilename("mix.exs")).toBe("elixir");
+		expect(inferCodeImageLanguageFromFilename("query.sql")).toBe("sql");
+		expect(inferCodeImageLanguageFromFilename("notes.txt")).toBe("plain");
+	});
+
+	test("returns null for unknown or missing extensions", () => {
+		expect(inferCodeImageLanguageFromFilename("snippet.rb")).toBeNull();
+		expect(inferCodeImageLanguageFromFilename("snippet.constructor")).toBeNull();
+		expect(inferCodeImageLanguageFromFilename("snippet.png")).toBeNull();
+		expect(inferCodeImageLanguageFromFilename("demo")).toBeNull();
+		expect(inferCodeImageLanguageFromFilename("   ")).toBeNull();
 	});
 });

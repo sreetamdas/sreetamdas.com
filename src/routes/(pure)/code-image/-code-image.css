@@ -114,6 +114,29 @@
 	outline-offset: 4px;
 }
 
+.code-image-export-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.code-image-export-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.code-image-export-dimensions {
+	margin-left: auto;
+}
+
+.code-image-export-status {
+	display: block;
+}
+
 .code-image-button {
 	display: inline-flex;
 	min-height: 44px;
@@ -278,6 +301,30 @@
 
 	.code-image-editor {
 		--ci-gutter-gap: 0.625rem;
+	}
+
+	.code-image-export-bar {
+		gap: 0.5rem;
+	}
+
+	.code-image-export-actions {
+		width: 100%;
+	}
+
+	.code-image-button {
+		flex: 1 1 auto;
+		padding: 0 0.75rem;
+		font-size: 0.8125rem;
+	}
+
+	.code-image-scale-control {
+		flex: 0 1 auto;
+	}
+
+	.code-image-export-dimensions {
+		width: 100%;
+		margin-left: 0;
+		text-align: left;
 	}
 }
 

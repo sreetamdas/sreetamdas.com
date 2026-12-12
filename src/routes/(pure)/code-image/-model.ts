@@ -66,6 +66,53 @@ export function describe(name: string, theme: Snippet["theme"]) {
 	return \`\${name} looks sharp in Karma \${theme}.\`
 }`;
 
+export const CODE_IMAGE_BLANK_EXPORT_MESSAGE = "Add some code to enable PNG export.";
+
+export const CODE_IMAGE_EXTENSION_TO_LANGUAGE: Readonly<Record<string, CodeImageLanguage>> = {
+	ts: "typescript",
+	mts: "typescript",
+	cts: "typescript",
+	tsx: "tsx",
+	js: "javascript",
+	mjs: "javascript",
+	cjs: "javascript",
+	jsx: "jsx",
+	py: "python",
+	json: "json",
+	html: "html",
+	htm: "html",
+	css: "css",
+	sh: "bash",
+	bash: "bash",
+	md: "markdown",
+	markdown: "markdown",
+	ex: "elixir",
+	exs: "elixir",
+	sql: "sql",
+	txt: "plain",
+};
+
+export function hasCodeImageContent(code: string): boolean {
+	return code.trim().length > 0;
+}
+
+export function getCodeImageFilenameExtension(filename: string): string | null {
+	const trimmed = filename.trim();
+	if (trimmed.length === 0) return null;
+	const basename = trimmed.split(/[\\/]/).pop() ?? "";
+	const dotIndex = basename.lastIndexOf(".");
+	if (dotIndex <= 0 || dotIndex === basename.length - 1) return null;
+	const extension = basename.slice(dotIndex + 1).toLowerCase();
+	return /^[a-z0-9]+$/.test(extension) ? extension : null;
+}
+
+export function inferCodeImageLanguageFromFilename(filename: string): CodeImageLanguage | null {
+	const extension = getCodeImageFilenameExtension(filename);
+	if (extension === null || !Object.hasOwn(CODE_IMAGE_EXTENSION_TO_LANGUAGE, extension))
+		return null;
+	return CODE_IMAGE_EXTENSION_TO_LANGUAGE[extension] ?? null;
+}
+
 export function createDefaultDraft(): CodeImageDraft {
 	return {
 		code: DEFAULT_CODE,

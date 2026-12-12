@@ -7,9 +7,10 @@ async function waitForEditor(page: Page) {
 	const editor = page.getByRole("textbox", { name: "Code", exact: true });
 	await expect(editor).toBeVisible();
 	await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-	await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled({
-		timeout: 20_000,
-	});
+	await expect(page.getByRole("status", { name: "Export status" })).not.toContainText(
+		"Highlighting",
+		{ timeout: 20_000 },
+	);
 	return editor;
 }
 
@@ -82,6 +83,7 @@ test("edits, escapes, switches settings, and restores the local draft", async ({
 test("clears persisted code immediately and restores an empty draft", async ({ page }) => {
 	await page.goto("/code-image");
 	const editor = await waitForEditor(page);
+	await editor.fill("const value = 1");
 	await expect
 		.poll(() => page.evaluate((key) => window.localStorage.getItem(key), CODE_IMAGE_STORAGE_KEY))
 		.not.toBeNull();
@@ -91,11 +93,15 @@ test("clears persisted code immediately and restores an empty draft", async ({ p
 	expect(
 		await page.evaluate((key) => window.localStorage.getItem(key), CODE_IMAGE_STORAGE_KEY),
 	).toBeNull();
+	await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeDisabled();
+	await expect(page.getByRole("button", { name: "Save PNG" })).toBeDisabled();
+	await expect(page.getByRole("status", { name: "Export status" })).toContainText(/add some code/i);
 
 	await page.waitForTimeout(350);
 	await page.reload();
 	const restoredEditor = await waitForEditor(page);
 	await expect(restoredEditor).toHaveValue("");
+	await expect(page.getByRole("button", { name: "Save PNG" })).toBeDisabled();
 });
 
 test("supports keyboard indentation and aligns the caret with the code column", async ({
@@ -268,6 +274,94 @@ test("keeps the editor and settings usable on a narrow viewport", async ({ page 
 		() => document.documentElement.scrollWidth > window.innerWidth,
 	);
 	expect(overflows).toBe(false);
+});
+
+test("disables export for blank snippets with a useful message", async ({ page }) => {
+	await page.goto("/code-image");
+	const editor = await waitForEditor(page);
+	await editor.fill("   \n\t  ");
+	await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeDisabled();
+	await expect(page.getByRole("button", { name: "Save PNG" })).toBeDisabled();
+	await expect(page.getByRole("status", { name: "Export status" })).toContainText(/add some code/i);
+
+	await editor.fill("const value = 1");
+	await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled();
+	await expect(page.getByRole("button", { name: "Save PNG" })).toBeEnabled();
+});
+
+test("infers language from filename extensions but keeps manual override", async ({ page }) => {
+	await page.goto("/code-image");
+	await waitForEditor(page);
+
+	await page.getByLabel("Filename").fill("hello.py");
+	await expect(page.getByLabel("Language")).toHaveValue("python");
+
+	await page.getByLabel("Language").selectOption("typescript");
+	await expect(page.getByLabel("Language")).toHaveValue("typescript");
+
+	await page.getByLabel("Filename").fill("hello-2.py");
+	await expect(page.getByLabel("Language")).toHaveValue("typescript");
+
+	await page.getByLabel("Filename").fill("hello-2.js");
+	await expect(page.getByLabel("Language")).toHaveValue("javascript");
+
+	await page.getByLabel("Filename").fill("notes.txt");
+	await expect(page.getByLabel("Language")).toHaveValue("plain");
+});
+
+test("places export controls before the preview on a 320px viewport", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 844 });
+	await page.goto("/code-image");
+	await waitForEditor(page);
+	await page.getByLabel("Filename").fill("mobile-check.ts");
+
+	const saveButton = page.getByRole("button", { name: "Save PNG" });
+	const preview = page.getByRole("figure", { name: "Code image preview" });
+	await expect(saveButton).toBeVisible();
+	await expect(preview).toBeVisible();
+
+	const positions = await page.evaluate(() => {
+		const button = document.querySelector<HTMLButtonElement>(
+			".code-image-export-actions button:last-of-type, .code-image-export-bar button:last-of-type",
+		);
+		const save = Array.from(document.querySelectorAll("button")).find((element) =>
+			element.textContent?.includes("Save PNG"),
+		);
+		const figure = document.querySelector("figure.code-image-frame");
+		const target = save ?? button;
+		if (!(target instanceof HTMLElement) || !(figure instanceof HTMLElement)) return null;
+		return {
+			buttonTop: target.getBoundingClientRect().top + window.scrollY,
+			figureTop: figure.getBoundingClientRect().top + window.scrollY,
+			tabOrder: (() => {
+				const order: Array<string> = [];
+				for (const element of document.querySelectorAll(
+					".code-image-export-bar button, .code-image-export-bar select, .code-image-frame textarea",
+				)) {
+					if (element instanceof HTMLElement) {
+						order.push(
+							element.tagName.toLowerCase() +
+								":" +
+								(element.textContent?.trim().slice(0, 12) ??
+									element.getAttribute("aria-label") ??
+									""),
+						);
+					}
+				}
+				return order;
+			})(),
+		};
+	});
+	expect(positions).not.toBeNull();
+	expect(positions?.buttonTop ?? Number.MAX_SAFE_INTEGER).toBeLessThan(positions?.figureTop ?? 0);
+
+	const overflows = await page.evaluate(
+		() => document.documentElement.scrollWidth > window.innerWidth,
+	);
+	expect(overflows).toBe(false);
+
+	const dimensions = await page.getByText(/\d[\d,]* × \d[\d,]* px/).boundingBox();
+	expect(dimensions).not.toBeNull();
 });
 
 test("does not load the editor or capture dependency on the home page", async ({ page }) => {

@@ -24,10 +24,14 @@ import { LuCheck, LuCopy, LuDownload, LuFileCode2, LuLockKeyhole, LuTrash2 } fro
 import { captureCodeImage, copyImageToClipboard, downloadImage } from "./-export";
 import { highlightCode } from "./-highlighter";
 import {
+	CODE_IMAGE_BLANK_EXPORT_MESSAGE,
 	CODE_IMAGE_LANGUAGES,
 	clearCodeImageDraft,
 	createDefaultDraft,
 	calculateExportSize,
+	getCodeImageFilenameExtension,
+	hasCodeImageContent,
+	inferCodeImageLanguageFromFilename,
 	isCodeImageLanguage,
 	loadCodeImageDraft,
 	MAX_CODE_LENGTH,
@@ -94,6 +98,9 @@ export function CodeImageEditor() {
 	const [autosaveAvailable, setAutosaveAvailable] = useState(true);
 	const frameRef = useRef<HTMLElement>(null);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
+	const lastFilenameExtensionRef = useRef<string | null>(
+		getCodeImageFilenameExtension(draft.filename),
+	);
 	const filenameId = useId();
 	const languageId = useId();
 	const lineNumbersId = useId();
@@ -117,18 +124,20 @@ export function CodeImageEditor() {
 		CODE_IMAGE_LANGUAGES.find((language) => language.id === draft.language) ??
 		CODE_IMAGE_LANGUAGES[0];
 	const exportSize = calculateExportSize(frameSize.width, frameSize.height, draft.scale);
-	const canExport = !isHighlighting && !isExporting && exportSize.error === null;
+	const hasContent = hasCodeImageContent(draft.code);
+	const canExport = hasContent && !isHighlighting && !isExporting && exportSize.error === null;
 	const dimensionsLabel =
 		exportSize.width > 0 && exportSize.height > 0
 			? `${exportSize.width.toLocaleString()} × ${exportSize.height.toLocaleString()} px`
 			: "Measuring…";
-	const statusMessage =
-		exportSize.error ??
-		(isHighlighting
-			? "Highlighting…"
-			: highlightFallback
-				? "Syntax highlighting is unavailable; plain text is ready."
-				: exportStatus);
+	const statusMessage = !hasContent
+		? CODE_IMAGE_BLANK_EXPORT_MESSAGE
+		: (exportSize.error ??
+			(isHighlighting
+				? "Highlighting…"
+				: highlightFallback
+					? "Syntax highlighting is unavailable; plain text is ready."
+					: exportStatus));
 
 	useEffect(() => {
 		let cancelled = false;
@@ -195,6 +204,23 @@ export function CodeImageEditor() {
 		if (isCodeImageLanguage(language)) updateDraft("language", language);
 	}
 
+	function handleFilenameChange(event: ChangeEvent<HTMLInputElement>) {
+		const nextFilename = event.currentTarget.value;
+		const nextExtension = getCodeImageFilenameExtension(nextFilename);
+		const previousExtension = lastFilenameExtensionRef.current;
+
+		if (nextExtension !== previousExtension) {
+			lastFilenameExtensionRef.current = nextExtension;
+			const inferred = inferCodeImageLanguageFromFilename(nextFilename);
+			if (inferred) {
+				setDraft((current) => ({ ...current, filename: nextFilename, language: inferred }));
+				return;
+			}
+		}
+
+		updateDraft("filename", nextFilename);
+	}
+
 	function handleScaleChange(event: ChangeEvent<HTMLSelectElement>) {
 		const scale = Number(event.currentTarget.value);
 		if (scale === 1 || scale === 2) updateDraft("scale", scale);
@@ -237,7 +263,9 @@ export function CodeImageEditor() {
 
 	function clearDraft() {
 		setAutosaveAvailable(clearCodeImageDraft());
-		setDraft({ ...createDefaultDraft(), code: "" });
+		const cleared = { ...createDefaultDraft(), code: "" };
+		lastFilenameExtensionRef.current = getCodeImageFilenameExtension(cleared.filename);
+		setDraft(cleared);
 		setExportStatus("Draft cleared.");
 		textareaRef.current?.focus();
 	}
@@ -286,7 +314,60 @@ export function CodeImageEditor() {
 		<div className="code-image-tool">
 			<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
 				<div className="min-w-0">
-					<figure ref={frameRef} aria-label="Code image preview" className="code-image-frame">
+					<div className="code-image-export-bar">
+						<div className="code-image-export-actions">
+							<button
+								type="button"
+								className="code-image-button code-image-button-primary"
+								onClick={() => {
+									void handleCopy();
+								}}
+								disabled={!canExport}
+							>
+								<LuCopy aria-hidden="true" className="size-4" />
+								Copy
+							</button>
+							<div className="code-image-scale-control">
+								<label htmlFor={scaleId}>PNG</label>
+								<select
+									id={scaleId}
+									aria-label="PNG scale"
+									value={draft.scale}
+									onChange={handleScaleChange}
+									disabled={isExporting}
+								>
+									<option value={1}>1×</option>
+									<option value={2}>2×</option>
+								</select>
+							</div>
+							<button
+								type="button"
+								className="code-image-button"
+								onClick={() => {
+									void handleSave();
+								}}
+								disabled={!canExport}
+							>
+								{isExporting ? (
+									<LuCheck aria-hidden="true" className="size-4" />
+								) : (
+									<LuDownload aria-hidden="true" className="size-4" />
+								)}
+								Save PNG
+							</button>
+						</div>
+						<p className="code-image-export-dimensions font-mono text-xs text-foreground/65 tabular-nums">
+							{dimensionsLabel}
+						</p>
+					</div>
+					<output
+						aria-label="Export status"
+						aria-live="polite"
+						className="code-image-export-status mt-2 min-h-5 text-sm text-foreground/65"
+					>
+						{statusMessage}
+					</output>
+					<figure ref={frameRef} aria-label="Code image preview" className="code-image-frame mt-5">
 						<div className="code-image-frame-header">
 							<LuFileCode2 aria-hidden="true" className="size-4 shrink-0" />
 							<span className="min-w-0 truncate font-medium">
@@ -354,58 +435,6 @@ export function CodeImageEditor() {
 					<p id={editorHintId} className="sr-only">
 						Tab inserts two spaces. Shift Tab removes indentation. Escape leaves the editor.
 					</p>
-
-					<div className="mt-5 flex flex-wrap items-center gap-3">
-						<button
-							type="button"
-							className="code-image-button code-image-button-primary"
-							onClick={() => {
-								void handleCopy();
-							}}
-							disabled={!canExport}
-						>
-							<LuCopy aria-hidden="true" className="size-4" />
-							Copy
-						</button>
-						<div className="code-image-scale-control">
-							<label htmlFor={scaleId}>PNG</label>
-							<select
-								id={scaleId}
-								aria-label="PNG scale"
-								value={draft.scale}
-								onChange={handleScaleChange}
-								disabled={isExporting}
-							>
-								<option value={1}>1×</option>
-								<option value={2}>2×</option>
-							</select>
-						</div>
-						<button
-							type="button"
-							className="code-image-button"
-							onClick={() => {
-								void handleSave();
-							}}
-							disabled={!canExport}
-						>
-							{isExporting ? (
-								<LuCheck aria-hidden="true" className="size-4" />
-							) : (
-								<LuDownload aria-hidden="true" className="size-4" />
-							)}
-							Save PNG
-						</button>
-						<p className="ml-auto font-mono text-xs text-foreground/65 tabular-nums">
-							{dimensionsLabel}
-						</p>
-					</div>
-					<output
-						aria-label="Export status"
-						aria-live="polite"
-						className="mt-3 min-h-5 text-sm text-foreground/65"
-					>
-						{statusMessage}
-					</output>
 				</div>
 
 				<aside
@@ -423,7 +452,7 @@ export function CodeImageEditor() {
 								id={filenameId}
 								type="text"
 								value={draft.filename}
-								onChange={(event) => updateDraft("filename", event.currentTarget.value)}
+								onChange={handleFilenameChange}
 								maxLength={MAX_FILENAME_LENGTH}
 								disabled={isExporting}
 								autoComplete="off"
