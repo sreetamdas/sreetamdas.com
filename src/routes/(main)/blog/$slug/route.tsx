@@ -54,23 +54,26 @@ export const Route = createFileRoute("/(main)/blog/$slug")({
 });
 
 function RouteComponent() {
-	const { post, Renderable } = Route.useLoaderData();
+	const { post, adjacent, Renderable } = Route.useLoaderData();
 	const shouldUseCompactTitle = post.page_slug === "chameleon-text";
 
 	return (
 		<>
 			<ReadingProgress />
+			<p className="pt-10">
+				<LinkTo href="/blog">← Back to /blog</LinkTo>
+			</p>
 			<h1
 				className={cn(
-					"pt-10 font-serif text-8xl font-bold",
+					"pt-6 font-serif text-6xl leading-tight font-bold text-balance md:text-7xl",
 					shouldUseCompactTitle &&
-						"max-sm:text-[clamp(3rem,14vw,6rem)] max-sm:leading-[0.95] max-sm:text-balance max-sm:wrap-break-word",
+						"max-sm:text-[clamp(3rem,14vw,6rem)] max-sm:leading-[0.95] max-sm:wrap-break-word",
 				)}
 			>
 				<Gradient>{post.title}</Gradient>
 			</h1>
 			{post.tagSlugs.length > 0 ? (
-				<ul className="flex flex-wrap gap-2 pb-4">
+				<ul className="flex flex-wrap gap-2 pt-4 pb-4">
 					{post.tagSlugs.map((tagSlug, index) => (
 						<li key={tagSlug}>
 							<LinkTo
@@ -84,16 +87,39 @@ function RouteComponent() {
 					))}
 				</ul>
 			) : null}
-			<p className="pb-20 text-sm text-foreground/60">
-				{new Date(post.published_at).toLocaleDateString("en-US", {
-					year: "numeric",
-					month: "long",
-					day: "numeric",
-				})}
+			<p className="pb-12 text-sm text-foreground/60">
+				<time dateTime={post.published_at}>
+					{new Date(post.published_at).toLocaleDateString("en-US", {
+						year: "numeric",
+						month: "long",
+						day: "numeric",
+					})}
+				</time>
 				{post.reading_time ? ` · ${post.reading_time} min read` : null}
 			</p>
 
-			{Renderable}
+			<article className="mx-auto w-full max-w-[65ch] min-w-0">{Renderable}</article>
+
+			<nav aria-label="More writing" className="grid gap-4 pt-20 sm:grid-cols-2">
+				{adjacent?.older ? (
+					<p className="grid gap-1">
+						<span className="font-mono text-sm text-foreground/60">Older</span>
+						<LinkTo href={adjacent.older.page_path}>← {adjacent.older.title}</LinkTo>
+					</p>
+				) : (
+					<span />
+				)}
+				{adjacent?.newer ? (
+					<p className="grid gap-1 sm:text-right">
+						<span className="font-mono text-sm text-foreground/60">Newer</span>
+						<LinkTo href={adjacent.newer.page_path} className="sm:justify-self-end">
+							{adjacent.newer.title} →
+						</LinkTo>
+					</p>
+				) : (
+					<span />
+				)}
+			</nav>
 
 			<StatsCounter variant="engagement" page_type="post" />
 		</>

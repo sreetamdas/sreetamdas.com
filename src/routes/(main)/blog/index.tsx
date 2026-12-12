@@ -39,8 +39,11 @@ function BlogArchivePage() {
 
 	return (
 		<>
-			<h1 className="pt-10 pb-6 font-serif text-8xl font-bold">/blog</h1>
-			<p className="pb-20">
+			<h1 className="pt-10 pb-4 font-serif text-8xl font-bold">/blog</h1>
+			<p className="max-w-[62ch] text-foreground/80">
+				Newest first, grouped by year. Long-form notes on React, TypeScript, and the web.
+			</p>
+			<p className="pt-4 pb-16">
 				<LinkTo href="/blog/tag">Browse by tag →</LinkTo>
 			</p>
 			{Renderable}

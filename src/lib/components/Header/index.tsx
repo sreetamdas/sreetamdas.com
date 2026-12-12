@@ -16,8 +16,8 @@ export const Header = ({ className }: HTMLAttributes<HTMLDivElement>) => (
 		>
 			Skip to main content
 		</a>
-		<header className="mx-auto grid h-full w-full max-w-(--max-width) grid-cols-[max-content_auto] content-center gap-8 px-4 py-4 sm:px-0">
-			<Link to="/" preload="intent" className="link-base">
+		<header className="mx-auto grid h-full w-full max-w-(--max-width) grid-cols-[max-content_auto] content-center items-center gap-8 px-4 py-2 sm:px-0">
+			<Link to="/" preload="intent" className="grid size-11 items-center link-base">
 				<svg
 					aria-label="Home"
 					width={25}

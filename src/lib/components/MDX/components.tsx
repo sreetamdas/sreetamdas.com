@@ -9,7 +9,7 @@ import { CodeBlock } from "@/lib/domains/shiki/CodeBlock";
 export const customMDXComponents: MDXComponents = {
 	h1: ({ children, ...props }: HTMLAttributes<HTMLHeadingElement>) => (
 		<Heading.h1
-			className="group pt-10 font-serif text-8xl leading-normal font-bold text-primary"
+			className="group pt-10 font-serif text-[clamp(2rem,9vw,6rem)] leading-tight font-bold wrap-anywhere text-primary"
 			{...props}
 		>
 			{children}

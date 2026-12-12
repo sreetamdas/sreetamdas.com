@@ -32,7 +32,7 @@ export const NavbarMobile = () => {
 				<DrawerTrigger
 					render={
 						<button
-							className="text-2xl"
+							className="grid size-11 place-items-center text-2xl"
 							type="button"
 							aria-label={`${open ? "Close" : "Open"} mobile navigation drawer`}
 						/>

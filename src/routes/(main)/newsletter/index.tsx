@@ -49,7 +49,25 @@ function NewsletterEmailsPage() {
 
 	return (
 		<>
-			<h1 className="pt-10 pb-20 font-serif text-8xl font-bold">/newsletter</h1>
+			<h1 className="pt-10 pb-4 font-serif text-[clamp(2rem,14vw,6rem)] font-bold">/newsletter</h1>
+			<p className="max-w-[62ch] text-foreground/80">
+				Curated links keeping up with the JavaScript, React and webdev world. And mechanical
+				keyboards!
+			</p>
+			<p className="pt-4 pb-12 text-foreground/80">
+				Sent occasionally, no spam.{" "}
+				<a className="link-base" href="https://buttondown.email/sreetamdas">
+					Subscribe via Buttondown
+				</a>{" "}
+				·{" "}
+				<a className="link-base" href="https://buttondown.email/sreetamdas/archive">
+					Browse the archive
+				</a>{" "}
+				·{" "}
+				<a className="link-base" href="https://buttondown.email/sreetamdas/rss">
+					RSS feed
+				</a>
+			</p>
 			{Renderable}
 			<StatsCounter />
 		</>

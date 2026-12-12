@@ -42,8 +42,41 @@ function AboutPage() {
 
 	return (
 		<>
-			<h1 className="pt-10 pb-20 font-serif text-8xl font-bold">/about</h1>
+			<h1 className="pt-10 pb-4 font-serif text-8xl font-bold">/about</h1>
+			<p className="max-w-[62ch] pb-12 text-foreground/80">
+				Senior software tinkerer from India — React, TypeScript, and mechanical keyboards.
+			</p>
 			{Renderable}
+			<nav aria-label="Elsewhere" className="pt-12">
+				<h2 className="font-serif text-2xl font-bold tracking-tight">Elsewhere</h2>
+				<ul className="grid gap-2 pt-4">
+					<li>
+						<a className="link-base" href="https://github.com/sreetamdas/">
+							GitHub — code and open source
+						</a>
+					</li>
+					<li>
+						<a className="link-base" href="https://twitter.com/_SreetamDas/">
+							Twitter — short updates
+						</a>
+					</li>
+					<li>
+						<a className="link-base" href="https://www.linkedin.com/in/sreetamdas/">
+							LinkedIn — work history
+						</a>
+					</li>
+					<li>
+						<a className="link-base" href="mailto:sreetam@sreetamdas.com?subject=Hello%20Sreetam">
+							Email — sreetam@sreetamdas.com
+						</a>
+					</li>
+					<li>
+						<a className="link-base" href="/resume">
+							Resume — read online
+						</a>
+					</li>
+				</ul>
+			</nav>
 			<StatsCounter />
 			<FoobarEntry />
 		</>

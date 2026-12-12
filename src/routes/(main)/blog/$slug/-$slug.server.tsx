@@ -43,6 +43,18 @@ export const getBlogRenderable = createServerFn({ method: "GET" })
 	})
 	.handler(async ({ data }) => {
 		const post = getBlogContent(data.slug, IS_DEV);
+		const visiblePosts = blogPosts
+			.filter((candidate) => shouldServeBlogPost(candidate, { includeDrafts: IS_DEV }))
+			.toSorted((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+		const currentIndex = visiblePosts.findIndex(
+			(candidate) => candidate.page_slug === post.page_slug,
+		);
+		const newerPost = currentIndex > 0 ? visiblePosts[currentIndex - 1] : undefined;
+		const olderPost =
+			currentIndex >= 0 && currentIndex < visiblePosts.length - 1
+				? visiblePosts[currentIndex + 1]
+				: undefined;
+
 		const Renderable = await renderServerComponent(
 			<MDXContent
 				source={post.raw}
@@ -72,6 +84,22 @@ export const getBlogRenderable = createServerFn({ method: "GET" })
 				image: post.image,
 				tags: post.tags,
 				tagSlugs: post.tagSlugs,
+			},
+			adjacent: {
+				newer: newerPost
+					? {
+							title: newerPost.title,
+							page_path: newerPost.page_path,
+							page_slug: newerPost.page_slug,
+						}
+					: null,
+				older: olderPost
+					? {
+							title: olderPost.title,
+							page_path: olderPost.page_path,
+							page_slug: olderPost.page_slug,
+						}
+					: null,
 			},
 			Renderable,
 		};

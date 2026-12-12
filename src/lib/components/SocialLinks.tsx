@@ -16,7 +16,6 @@ import { SiPeerlist } from "react-icons/si";
 import { useShallow } from "zustand/react/shallow";
 
 import { useTrackEvent } from "@/lib/domains/Analytics";
-import { FOOBAR_FLAGS } from "@/lib/domains/foobar/flags";
 import { useGlobalStore } from "@/lib/domains/global";
 
 type ExternalLinksArrayType = Array<{
@@ -37,10 +36,10 @@ export const SocialLinks = () => {
 	);
 
 	function completeEasterEgg() {
-		if (completed.includes(FOOBAR_FLAGS["easter-egg"].name)) return;
+		if (completed.includes("easter-egg")) return;
 
-		trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS["easter-egg"].name } });
-		completeFoobarFlag(FOOBAR_FLAGS["easter-egg"].name);
+		trackEvent("foobar", { props: { achievement: "easter-egg" } });
+		completeFoobarFlag("easter-egg");
 	}
 
 	const external_links: ExternalLinksArrayType = [
