@@ -1,6 +1,11 @@
 /**
  * Keebs data adapter. Notion owns the keyboard catalogue, and Imgur optionally
  * enriches Notion image URLs with dimensions for better rendering.
+ *
+ * Enrichment is best-effort: when Imgur is unavailable the Notion-only entry
+ * is returned unchanged. Callers must render unenriched images without
+ * inventing width/height — omit the attributes and stabilize layout with CSS
+ * (a fixed aspect ratio) instead of fake dimensions.
  */
 import { type PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import { env } from "cloudflare:workers";

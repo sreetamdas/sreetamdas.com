@@ -2,6 +2,10 @@
  * Imgur API boundary for enriching Notion-sourced keeb entries with image
  * dimensions. Notion stores the image URL; Imgur is the source of truth for
  * width/height metadata needed by image rendering.
+ *
+ * When an album image is missing or the API fails, the Notion-only entry is
+ * returned unchanged. Dimensions are only ever Imgur-reported numbers — this
+ * module never synthesizes width/height.
  */
 
 export type KeebDetails = {
