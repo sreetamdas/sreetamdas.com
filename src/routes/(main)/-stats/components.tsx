@@ -82,6 +82,10 @@ const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export function StatsContent({ stats }: { stats: AnalyticsStats }) {
+	if (stats.status !== "ready") {
+		return <StatsStatus stats={stats} />;
+	}
+
 	return (
 		<>
 			<StatsStatus stats={stats} />
@@ -307,7 +311,12 @@ function StatsStatus({ stats }: { stats: AnalyticsStats }) {
 
 	return (
 		<p className="col-[1/-1] mx-4 max-w-5xl rounded-global border border-solid border-secondary/25 bg-secondary/10 px-4 py-3 text-sm text-foreground/80 sm:mx-auto sm:w-full">
-			{message} The page is wired up and will render live data once the API is available.
+			{message}{" "}
+			{stats.period !== "7d" ? (
+				<>
+					Try the <LinkTo href="/stats?period=7d">7-day window</LinkTo>.
+				</>
+			) : null}
 		</p>
 	);
 }
