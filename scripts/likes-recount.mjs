@@ -20,14 +20,15 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DB = "sreetamdas_com";
+const DB_NAME = "sreetamdas_com";
+const DB_ID = "94e03c24-095b-47e2-bdba-a53027348100";
 const here = dirname(fileURLToPath(import.meta.url));
 const configPath = resolve(here, "../src/config/index.ts");
 
 const args = new Set(process.argv.slice(2));
 const remote = args.has("--remote");
 const apply = args.has("--apply");
-const target = remote ? "--remote" : "--local";
+const localFlag = remote ? "" : " --local";
 
 // Single source of truth: read the live era straight from config so this script
 // can't drift from the value the app hashes with.
@@ -40,17 +41,16 @@ function readSaltVersion() {
 }
 
 function d1(sql) {
-	const out = execSync(
-		`wrangler d1 execute ${DB} ${target} --json --command ${JSON.stringify(sql)}`,
-		{ encoding: "utf-8" },
-	);
+	const out = execSync(`cf d1 query ${DB_ID}${localFlag} --sql ${JSON.stringify(sql)}`, {
+		encoding: "utf-8",
+	});
 	return JSON.parse(out);
 }
 
 const saltVersion = readSaltVersion();
 const currentEraCount = `(SELECT COUNT(*) FROM post_likes WHERE post_likes.slug = page_details.slug AND salt_version = ${saltVersion})`;
 
-console.log(`Target: ${remote ? "REMOTE" : "local"} D1 (${DB})`);
+console.log(`Target: ${remote ? "REMOTE" : "local"} D1 (${DB_NAME})`);
 console.log(`Salt era: ${saltVersion}`);
 
 const preview = d1(

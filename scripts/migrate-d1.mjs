@@ -1,19 +1,23 @@
 import { spawnSync } from "node:child_process";
 /**
- * Applies nested Drizzle SQL migrations through Wrangler before deployment.
- * Wrangler supplies Cloudflare authentication in Workers Builds, while the
- * Drizzle journal remains the source of truth for hashes and ordering.
+ * Applies nested Drizzle SQL migrations through the cf CLI before deployment.
+ * cf supplies authentication (cf auth login locally, CLOUDFLARE_API_TOKEN in
+ * automation), while the Drizzle journal remains the source of truth for hashes
+ * and ordering.
  */
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+// Database UUIDs (names: sreetamdas_com_staging / sreetamdas_com). cf requires UUIDs.
 const database =
-	process.env.CLOUDFLARE_ENV === "staging" ? "sreetamdas_com_staging" : "sreetamdas_com";
+	process.env.CLOUDFLARE_ENV === "staging"
+		? "2a971144-1009-4ee7-9f8f-651cd722402b"
+		: "94e03c24-095b-47e2-bdba-a53027348100";
 const migrationsRoot = join(process.cwd(), "drizzle/migrations");
 
-function runWrangler(args) {
-	const result = spawnSync("wrangler", args, { encoding: "utf8" });
+function runCf(args) {
+	const result = spawnSync("cf", args, { encoding: "utf8" });
 	if (result.status !== 0) {
 		process.stderr.write(result.stdout ?? "");
 		process.stderr.write(result.stderr ?? "");
@@ -23,7 +27,7 @@ function runWrangler(args) {
 }
 
 function executeCommand(sql) {
-	return runWrangler(["d1", "execute", database, "--remote", "--json", "--command", sql]);
+	return runCf(["d1", "query", database, "--sql", sql]);
 }
 
 executeCommand(
@@ -55,7 +59,7 @@ for (const name of readdirSync(migrationsRoot).toSorted()) {
 	}
 
 	process.stdout.write(`[d1-migrate] applying ${name}\n`);
-	runWrangler(["d1", "execute", database, "--remote", "--file", migrationPath]);
+	runCf(["d1", "query", database, "--sql", sql]);
 	executeCommand(
 		`INSERT INTO __drizzle_migrations (hash, created_at, name, applied_at) VALUES ('${hash}', ${timestamp}, '${name}', datetime('now'))`,
 	);

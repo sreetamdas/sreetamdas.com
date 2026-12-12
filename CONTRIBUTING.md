@@ -61,7 +61,7 @@ For local development, make sure you've created the local D1 schema by running:
 pnpm db:migrate:local
 ```
 
-This uses Wrangler's local D1 database under `.wrangler/`.
+This uses the `cf` CLI's local D1 database under `.cloudflare/`.
 
 ##### Blog likes and identity rotation
 
@@ -98,6 +98,6 @@ existing counter is negative (the table rebuild copies rows through the new
 constraints and aborts otherwise):
 
 ```sh
-pnpm exec wrangler d1 execute sreetamdas_com --remote --command \
+pnpm exec cf d1 query 94e03c24-095b-47e2-bdba-a53027348100 --sql \
   "SELECT slug, view_count, likes FROM page_details WHERE view_count < 0 OR likes < 0"
 ```

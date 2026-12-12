@@ -46,7 +46,7 @@ This file documents project conventions for humans and coding agents.
 
 - Routes live under `src/routes/` (TanStack Start).
 - Content is MDX processed through Content Collections (see `./content-collections.ts`).
-- Cloudflare Workers entry is `src/worker.ts` (wrapper around `@tanstack/react-start/server-entry`) (see `wrangler.jsonc`).
+- Cloudflare Workers entry is `src/worker.ts` (wrapper around `@tanstack/react-start/server-entry`) (see `cloudflare.config.ts`).
 
 ## Environment + Secrets
 
@@ -59,7 +59,7 @@ This file documents project conventions for humans and coding agents.
 ## Repo Hygiene
 
 - Avoid committing build outputs (`dist/`) unless a workflow explicitly requires it.
-- Local Wrangler state (`.wrangler/`) should remain ignored.
+- Local Cloudflare state (`.cloudflare/`, legacy `.wrangler/`) should remain ignored.
 - Keep plans/notes under `.agents/` when drafting work that will be resumed later.
 
 ## PR Expectations
