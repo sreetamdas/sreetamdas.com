@@ -18,14 +18,20 @@ import { Code } from "@/lib/components/Typography";
 import { useTrackEvent } from "@/lib/domains/Analytics";
 import { Bracketed } from "@/lib/domains/foobar/Bracketed";
 import {
-	FOOBAR_ACHIEVEMENT_ORDER,
 	FOOBAR_ACHIEVEMENTS,
+	FOOBAR_ACHIEVEMENT_ORDER,
 	getFoobarStars,
 	isFoobarAchievement,
 	type FoobarAchievement,
 } from "@/lib/domains/foobar/catalog";
 import { CloudProgressPanel } from "@/lib/domains/foobar/CloudProgressPanel";
 import { getFoobarRewardPath } from "@/lib/domains/foobar/codes";
+import {
+	filterFoobarJournal,
+	getFoobarExpeditionSummary,
+	getFoobarProgressSummary,
+	type FoobarJournalFilter,
+} from "@/lib/domains/foobar/dashboard-progress";
 import { EntryArticle } from "@/lib/domains/foobar/EntryArticle";
 import { FieldNotes } from "@/lib/domains/foobar/FieldNotes";
 import { FOOBAR_FLAGS } from "@/lib/domains/foobar/flags";
@@ -52,6 +58,8 @@ export const FoobarDashboard = () => {
 	);
 	const [activeAchievement, setActiveAchievement] = useState<FoobarAchievement>();
 	const [cloudName, setCloudName] = useState<string | null>(null);
+	const [savedFinish, setSavedFinish] = useState<number | null>(null);
+	const [journalFilter, setJournalFilter] = useState<FoobarJournalFilter>("all");
 	useEffect(() => {
 		// Awarded in place: navigating would need a route chunk the network can no longer fetch.
 		function handleUserIsOffline() {
@@ -93,6 +101,8 @@ export const FoobarDashboard = () => {
 	}
 
 	function handleSelectAchievement(achievement: FoobarAchievement) {
+		if (!filterFoobarJournal([achievement], completed, journalFilter).length)
+			setJournalFilter("all");
 		setActiveAchievement(achievement);
 		window.requestAnimationFrame(() => {
 			const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -111,13 +121,21 @@ export const FoobarDashboard = () => {
 		else handleSelectAchievement(achievement);
 	}
 
-	const { completed, clues_seen } = foobar_data;
-	const nextAchievement = FOOBAR_ACHIEVEMENT_ORDER.find(
-		(achievement) => !completed.includes(achievement),
-	);
+	const { clues_seen } = foobar_data;
+	const finish = savedFinish ?? clues_seen.find(({ id }) => id === "completed:completed")?.seen_at;
+	const completed: FoobarAchievement[] =
+		finish != null && !foobar_data.completed.includes("completed")
+			? [...foobar_data.completed, "completed"]
+			: foobar_data.completed;
+	const progress = getFoobarProgressSummary(completed);
+	const expedition = getFoobarExpeditionSummary({ completed, clues_seen }, savedFinish);
+	const nextPrerequisite = progress.nextPrerequisite;
+	const nextBonus = progress.nextBonus;
+	const foundInHunt = completed.length;
+	const remainingBonus = progress.bonusTotal - progress.bonusFound;
 
 	return (
-		<div className="pb-16 font-mono text-sm leading-relaxed text-foreground/75 [font-variant-ligatures:none]">
+		<div className="mx-auto w-full max-w-[68ch] pb-16 font-mono text-sm leading-relaxed text-foreground/75 [font-variant-ligatures:none]">
 			{IS_DEV && (
 				<details className="mt-5 border border-karma-rule bg-karma-line/50 p-3 text-xs">
 					<summary className="flex min-h-11 cursor-pointer items-center font-semibold">
@@ -147,7 +165,7 @@ export const FoobarDashboard = () => {
 					<p className="ml-auto text-foreground">
 						{cloudName ?? "hunter"}{" "}
 						<span className="text-karma-yellow [text-shadow:0_0_5px_currentColor]">
-							{completed.length}*
+							{foundInHunt}*
 						</span>
 					</p>
 				</div>
@@ -161,26 +179,108 @@ export const FoobarDashboard = () => {
 			</p>
 			<div className="mt-6 flex flex-wrap items-center gap-x-[1ch]">
 				<p>
-					<strong className="font-normal text-foreground">{completed.length}</strong> of{" "}
-					{FOOBAR_ACHIEVEMENT_ORDER.length} weird things found.
+					<strong className="font-normal text-foreground">{progress.requiredFound}</strong> of{" "}
+					{progress.requiredTotal} required found.
 				</p>
-				{nextAchievement ? (
+				<span className="text-karma-comment">
+					· {progress.bonusFound}/{progress.bonusTotal} bonus
+				</span>
+				{progress.summitFound ? (
+					<span className="text-karma-lavender">· summit reached</span>
+				) : null}
+				{nextPrerequisite ? (
 					<>
 						<button
 							className={LINK_CLASS}
-							onClick={() => handleSelectAchievement(nextAchievement)}
+							onClick={() => handleSelectAchievement(nextPrerequisite)}
 							type="button"
 						>
 							<Bracketed>Continue hunting</Bracketed>
 						</button>
 						<span className="text-karma-comment">
-							Next: {FOOBAR_ACHIEVEMENTS[nextAchievement].title}
+							Next: {FOOBAR_ACHIEVEMENTS[nextPrerequisite].title}
 						</span>
 					</>
-				) : (
-					<span className="text-karma-yellow">You found everything. Somehow.</span>
-				)}
+				) : null}
 			</div>
+			{progress.prerequisitesComplete ? (
+				<p className="mt-2 text-karma-yellow">
+					<span>
+						{progress.summitFound
+							? "Summit reached — the whole map is yours."
+							: "The summit is lighting itself…"}
+					</span>
+					<span>
+						{remainingBonus > 0
+							? ` ${remainingBonus} bonus ${remainingBonus === 1 ? "discovery is" : "discoveries are"} still out there.`
+							: " You found everything. Somehow."}
+					</span>
+				</p>
+			) : null}
+			{progress.prerequisitesComplete && nextBonus ? (
+				<p className="mt-2">
+					<button
+						className={LINK_CLASS}
+						onClick={() => handleSelectAchievement(nextBonus)}
+						type="button"
+					>
+						<Bracketed>Chase the bonus: {FOOBAR_ACHIEVEMENTS[nextBonus].title}</Bracketed>
+					</button>
+				</p>
+			) : null}
+
+			<section aria-labelledby="foobar-expedition-title" className="mt-10">
+				<h2 id="foobar-expedition-title" className="text-base font-bold text-foreground">
+					Expedition
+				</h2>
+				<p className="mt-1">Your own trail through this hunt, read from this browser's log.</p>
+				<dl className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+					<div className="flex gap-x-[1ch]">
+						<dt className="text-karma-comment">Started:</dt>
+						<dd>
+							{expedition.startedAt !== null ? (
+								<time dateTime={new Date(expedition.startedAt).toISOString()}>
+									{new Date(expedition.startedAt).toLocaleDateString()}
+								</time>
+							) : (
+								"Not yet"
+							)}
+						</dd>
+					</div>
+					<div className="flex gap-x-[1ch]">
+						<dt className="text-karma-comment">Finished:</dt>
+						<dd>
+							{expedition.finishedAt !== null ? (
+								<time dateTime={new Date(expedition.finishedAt).toISOString()}>
+									{new Date(expedition.finishedAt).toLocaleDateString()}
+								</time>
+							) : (
+								"Not yet"
+							)}
+						</dd>
+					</div>
+					<div className="flex gap-x-[1ch]">
+						<dt className="text-karma-comment">Elapsed:</dt>
+						<dd>
+							{expedition.elapsedDays !== null
+								? expedition.elapsedDays === 0
+									? "Less than a day"
+									: `${expedition.elapsedDays} days`
+								: "—"}
+						</dd>
+					</div>
+					<div className="flex gap-x-[1ch]">
+						<dt className="text-karma-comment">Hints opened:</dt>
+						<dd>{expedition.hintsOpened}</dd>
+					</div>
+					<div className="flex gap-x-[1ch]">
+						<dt className="text-karma-comment">Stars:</dt>
+						<dd>
+							{expedition.gold} gold · {expedition.silver} silver
+						</dd>
+					</div>
+				</dl>
+			</section>
 
 			<section
 				aria-labelledby="foobar-journal-title"
@@ -190,12 +290,33 @@ export const FoobarDashboard = () => {
 				<h2 className="sr-only" id="foobar-journal-title">
 					Journal
 				</h2>
+				<fieldset className="mb-3 flex flex-wrap items-center gap-x-[1ch] gap-y-1 border-0 p-0">
+					<legend className="text-karma-comment">Show:</legend>
+					{(
+						[
+							["all", `All (${FOOBAR_ACHIEVEMENT_ORDER.length})`],
+							["remaining", `Remaining (${FOOBAR_ACHIEVEMENT_ORDER.length - foundInHunt})`],
+							["found", `Found (${foundInHunt})`],
+						] as const
+					).map(([filter, label]) => (
+						<button
+							aria-pressed={journalFilter === filter}
+							className={`${LINK_CLASS} ${journalFilter === filter ? "text-foreground" : ""}`}
+							key={filter}
+							onClick={() => setJournalFilter(filter)}
+							type="button"
+						>
+							<Bracketed>{label}</Bracketed>
+						</button>
+					))}
+				</fieldset>
 				<FoobarMountainArt
 					activeAchievement={activeAchievement}
 					completed={completed}
-					nextAchievement={nextAchievement}
+					journalFilter={journalFilter}
+					nextAchievement={nextPrerequisite}
 					onToggleAchievement={handleToggleAchievement}
-					stars={getFoobarStars(foobar_data)}
+					stars={getFoobarStars({ completed, clues_seen })}
 				/>
 				<p className="mt-2 flex flex-wrap gap-x-4 text-xs text-karma-comment">
 					<span>
@@ -219,7 +340,11 @@ export const FoobarDashboard = () => {
 				) : null}
 			</section>
 			<FieldNotes clues_seen={clues_seen} onSelectAchievement={handleSelectAchievement} />
-			<Basecamp handleClearFoobarData={handleClearFoobarData} onUserNameChange={setCloudName} />
+			<Basecamp
+				handleClearFoobarData={handleClearFoobarData}
+				onUserNameChange={setCloudName}
+				onFinishChange={setSavedFinish}
+			/>
 			<p aria-hidden="true" data-foobar-print-clue>
 				{`The paper remembers a path the screen will not: ${getFoobarRewardPath("print-preview")}`}
 			</p>
@@ -259,9 +384,11 @@ const CampfireStatus = () => {
 const Basecamp = ({
 	handleClearFoobarData,
 	onUserNameChange,
+	onFinishChange,
 }: {
 	handleClearFoobarData: () => void;
 	onUserNameChange: (name: string | null) => void;
+	onFinishChange: (finish: number | null) => void;
 }) => (
 	<section aria-labelledby="foobar-basecamp" className="mt-14 scroll-mt-24" id="foobar-basecamp">
 		<h2 id="foobar-basecamp" className="text-base font-bold text-foreground">
@@ -279,7 +406,7 @@ const Basecamp = ({
 			</summary>
 			<div className="mt-3 grid gap-5">
 				<CampfireStatus />
-				<CloudProgressPanel onUserNameChange={onUserNameChange} />
+				<CloudProgressPanel onUserNameChange={onUserNameChange} onFinishChange={onFinishChange} />
 				<div className="border-t border-karma-rule pt-4">
 					<h3 className="font-bold text-foreground">Logbook</h3>
 					<Link className={LINK_CLASS} search={{ period: "30d" }} to="/stats">
@@ -371,9 +498,14 @@ export const FoobarSchrodinger = ({ completed_page }: FoobarSchrodingerProps) =>
 	);
 	const has_mounted = useHasMounted();
 	const trackEvent = useTrackEvent();
+	const needsDesktop =
+		has_mounted &&
+		completed_page === FOOBAR_FLAGS.devtools.slug &&
+		!completed.includes("devtools") &&
+		!window.matchMedia("(min-width: 768px) and (any-pointer: fine)").matches;
 
 	useEffect(() => {
-		if (unlocked && completed_page) {
+		if (has_mounted && unlocked && completed_page && !needsDesktop) {
 			const completed_flag = Object.values(FOOBAR_FLAGS).find((flag_props) => {
 				if ("slug" in flag_props) {
 					return flag_props.slug === completed_page;
@@ -390,10 +522,20 @@ export const FoobarSchrodinger = ({ completed_page }: FoobarSchrodingerProps) =>
 				completeFoobarFlag(completed_flag);
 			}
 		}
-	}, [completeFoobarFlag, completed, completed_page, trackEvent, unlocked]);
+	}, [
+		completeFoobarFlag,
+		completed,
+		completed_page,
+		has_mounted,
+		needsDesktop,
+		trackEvent,
+		unlocked,
+	]);
 
 	if (!has_mounted) return null;
 	if (!unlocked) return <FoobarButLocked />;
+	if (needsDesktop)
+		return <p className="py-12 font-mono">Open this discovery on a desktop to collect it.</p>;
 
 	return <FoobarDashboard />;
 };

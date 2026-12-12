@@ -5,8 +5,9 @@
  * APIs, tracks page visits for achievements, and exposes a resume link only
  * after the persisted foobar state says the game has been unlocked.
  */
+import { getHotkeyManager, type HotkeySequence } from "@tanstack/hotkeys";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { IS_DEV } from "@/config";
@@ -19,10 +20,40 @@ import { useGlobalStore } from "@/lib/domains/global";
 import { captureException } from "@/lib/domains/Sentry";
 import { useHasMounted } from "@/lib/helpers/hooks";
 
-import { FoobarAchievementReveal } from "./AchievementReveal";
-import { FOOBAR_FLAGS } from "./flags";
 import { type FoobarSliceType } from "./store";
 import { useKonamiAchievement } from "./useKonamiAchievement";
+
+const FoobarAchievementReveal = lazy(async () => ({
+	default: (await import("./AchievementReveal")).FoobarAchievementReveal,
+}));
+
+const resourceCodes: HotkeySequence[] = [
+	["R", "O", "B", "I", "N", "Space", "H", "O", "O", "D"],
+	["L", "U", "M", "B", "E", "R", "J", "A", "C", "K"],
+	["R", "O", "C", "K", "Space", "O", "N"],
+	[
+		"C",
+		"H",
+		"E",
+		"E",
+		"S",
+		"E",
+		"Space",
+		"S",
+		"T",
+		"E",
+		"A",
+		"K",
+		"Space",
+		"J",
+		"I",
+		"M",
+		"M",
+		"Y",
+		"'",
+		"S",
+	],
+];
 
 const foobarDataSelector = (state: FoobarSliceType) => ({
 	foobar_data: state.foobar_data,
@@ -38,6 +69,7 @@ type FoobarPixelProps = {
 
 export const FoobarPixel = ({ path }: FoobarPixelProps) => {
 	const { pathname } = useLocation();
+	const hasReveal = useGlobalStore((state) => state.foobar_reveal_queue.length > 0);
 	const has_mounted = useHasMounted();
 	const trackEvent = useTrackEvent();
 	const { foobar_data, hasHydrated, setFoobarData, recordFoobarVisit, completeFoobarFlag } =
@@ -46,42 +78,51 @@ export const FoobarPixel = ({ path }: FoobarPixelProps) => {
 	const titleBeforeVisibilityClue = useRef<string | null>(null);
 	const wasCompleted = useRef<boolean | null>(null);
 	const isFoobarPath = pathname === "/foobar" || pathname.startsWith("/foobar/");
-	const { hunters } = useSharedHunterPresence(
-		unlocked && !completed.includes(FOOBAR_FLAGS.campfire.name),
-	);
+	const { hunters } = useSharedHunterPresence(hasHydrated && unlocked);
+	useEffect(() => {
+		if (!unlocked || pathname !== "/foobar" || completed.includes("empires")) return;
+		const registrations = resourceCodes.map((sequence) =>
+			getHotkeyManager().register(
+				sequence,
+				() => {
+					completeFoobarFlag("empires");
+					trackEvent("foobar", { props: { achievement: "empires" } });
+				},
+				{ ignoreInputs: true, timeout: 2000 },
+			),
+		);
+		return () => registrations.forEach((registration) => registration.unregister());
+	}, [completeFoobarFlag, completed, pathname, trackEvent, unlocked]);
 	useEffect(() => {
 		// The early script can mark a /foobar page that then 404s outside the
 		// dashboard; leaving /foobar always restores the visitor's own theme.
 		if (!isFoobarPath) document.documentElement.removeAttribute("data-foobar-karma");
 	}, [isFoobarPath]);
 	const handleKonamiComplete = useCallback(() => {
-		trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.konami.name } });
+		trackEvent("foobar", { props: { achievement: "konami" } });
 		setFoobarData({ konami: true });
-		completeFoobarFlag(FOOBAR_FLAGS.konami.name);
+		completeFoobarFlag("konami");
 	}, [completeFoobarFlag, trackEvent, setFoobarData]);
 
-	useKonamiAchievement(
-		unlocked && !completed.includes(FOOBAR_FLAGS.konami.name),
-		handleKonamiComplete,
-	);
+	useKonamiAchievement(unlocked && !completed.includes("konami"), handleKonamiComplete);
 
 	useEffect(() => {
-		if (hunters === null || hunters < 2 || completed.includes(FOOBAR_FLAGS.campfire.name)) {
+		if (!unlocked || hunters === null || hunters < 2 || completed.includes("campfire")) {
 			return;
 		}
 
-		trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.campfire.name } });
-		completeFoobarFlag(FOOBAR_FLAGS.campfire.name);
-	}, [completeFoobarFlag, completed, hunters, trackEvent]);
+		trackEvent("foobar", { props: { achievement: "campfire" } });
+		completeFoobarFlag("campfire");
+	}, [completeFoobarFlag, completed, hunters, trackEvent, unlocked]);
 
 	useEffect(() => {
 		if (!hasHydrated) return;
 
-		const isCompleted = completed.includes(FOOBAR_FLAGS.completed.name);
+		const isCompleted = completed.includes("completed");
 		const was = wasCompleted.current;
 		wasCompleted.current = isCompleted;
 		if (isCompleted && was === false) {
-			trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.completed.name } });
+			trackEvent("foobar", { props: { achievement: "completed" } });
 		}
 	}, [completed, hasHydrated, trackEvent]);
 
@@ -114,7 +155,7 @@ export const FoobarPixel = ({ path }: FoobarPixelProps) => {
 	}, [unlocked]);
 
 	useEffect(() => {
-		if (!unlocked || completed.includes(FOOBAR_FLAGS["tab-visibility"].name) || !isFoobarPath) {
+		if (!unlocked || completed.includes("tab-visibility") || !isFoobarPath) {
 			return;
 		}
 
@@ -148,9 +189,9 @@ export const FoobarPixel = ({ path }: FoobarPixelProps) => {
 
 		if (path === "/404") {
 			recordFoobarVisit(path);
-			if (!completed.includes(FOOBAR_FLAGS.error404.name)) {
-				trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.error404.name } });
-				completeFoobarFlag(FOOBAR_FLAGS.error404.name);
+			if (!completed.includes("error404")) {
+				trackEvent("foobar", { props: { achievement: "error404" } });
+				completeFoobarFlag("error404");
 			}
 			return;
 		}
@@ -160,15 +201,24 @@ export const FoobarPixel = ({ path }: FoobarPixelProps) => {
 
 	useEffect(() => {
 		// for the `navigator` achievement
-		if (visited_pages.length >= 5 && !completed.includes(FOOBAR_FLAGS.navigator.name)) {
-			trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.navigator.name } });
-			completeFoobarFlag(FOOBAR_FLAGS.navigator.name);
+		if (visited_pages.length >= 5 && !completed.includes("navigator")) {
+			trackEvent("foobar", { props: { achievement: "navigator" } });
+			completeFoobarFlag("navigator");
 		}
 	}, [completeFoobarFlag, completed, trackEvent, visited_pages]);
 
 	return (
 		<>
-			<FoobarAchievementReveal />
+			{hasReveal || (isFoobarPath && unlocked) ? (
+				<Suspense fallback={null}>
+					<FoobarAchievementReveal />
+				</Suspense>
+			) : null}
+			{has_mounted && unlocked && pathname === "/foobar" ? (
+				<p className="font-mono text-transparent select-all selection:bg-karma-yellow selection:text-black">
+					{getFoobarRewardPath("ink")}
+				</p>
+			) : null}
 			{has_mounted && unlocked && !isFoobarPath ? (
 				<span className="col-start-2 col-end-3">
 					<Link to="/foobar" className="link-base" style={{ border: "none" }}>
@@ -195,11 +245,11 @@ export const FoobarNotFoundAward = () => {
 	useEffect(() => {
 		if (!hasHydrated) return;
 
-		if (has_awarded.current || completed.includes(FOOBAR_FLAGS.error404.name)) return;
+		if (has_awarded.current || completed.includes("error404")) return;
 
 		has_awarded.current = true;
-		trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.error404.name } });
-		completeFoobarFlag(FOOBAR_FLAGS.error404.name);
+		trackEvent("foobar", { props: { achievement: "error404" } });
+		completeFoobarFlag("error404");
 	}, [completeFoobarFlag, completed, hasHydrated, trackEvent]);
 
 	return null;

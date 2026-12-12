@@ -81,6 +81,37 @@ export const FOOBAR_FLAGS = {
 		slug: FOOBAR_REWARD_ADDRESSES["well-known"],
 		icon: (props: IconBaseProps) => <FaGlobe {...props} />,
 	},
+	gone: {
+		...FOOBAR_ACHIEVEMENTS.gone,
+		name: "gone",
+		slug: FOOBAR_REWARD_ADDRESSES.gone,
+		icon: FaSkull,
+	},
+	history: {
+		...FOOBAR_ACHIEVEMENTS.history,
+		name: "history",
+		slug: FOOBAR_REWARD_ADDRESSES.history,
+		icon: VscTelescope,
+	},
+	humans: {
+		...FOOBAR_ACHIEVEMENTS.humans,
+		name: "humans",
+		slug: FOOBAR_REWARD_ADDRESSES.humans,
+		icon: FaFileAlt,
+	},
+	metadata: {
+		...FOOBAR_ACHIEVEMENTS.metadata,
+		name: "metadata",
+		slug: FOOBAR_REWARD_ADDRESSES.metadata,
+		icon: FaCode,
+	},
+	ink: {
+		...FOOBAR_ACHIEVEMENTS.ink,
+		name: "ink",
+		slug: FOOBAR_REWARD_ADDRESSES.ink,
+		icon: FaRegEye,
+	},
+	empires: { ...FOOBAR_ACHIEVEMENTS.empires, name: "empires", icon: FaGamepad },
 	campfire: {
 		...FOOBAR_ACHIEVEMENTS.campfire,
 		name: "campfire",

@@ -1,13 +1,13 @@
 /**
  * Dynamic achievement route for /foobar. Valid slugs are derived from
- * FOOBAR_FLAGS so the challenge catalogue is the single source of truth for
- * route availability, dashboard badges, and completion tracking.
+ * reward addresses so the router doesn't load badge icons on every page.
  */
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { SITE_TITLE_APPEND } from "@/config";
+import { FOOBAR_REWARD_ADDRESSES } from "@/lib/domains/foobar/codes";
 import { FoobarSchrodinger } from "@/lib/domains/foobar/DashboardClient";
-import { type FoobarFlagPageSlug, FOOBAR_FLAGS } from "@/lib/domains/foobar/flags";
+import { type FoobarFlagPageSlug } from "@/lib/domains/foobar/flags";
 
 export const Route = createFileRoute("/(main)/(foobar)/foobar/$slug")({
 	component: FoobarCompletedPage,
@@ -34,18 +34,5 @@ function FoobarCompletedPage() {
 }
 
 function isFoobarPageSlug(slug: string): slug is Exclude<FoobarFlagPageSlug, "/"> {
-	const all_foobar_pages_slugs: readonly string[] = getAllFoobarPagesSlugs();
-	return all_foobar_pages_slugs.includes(slug);
-}
-
-function getAllFoobarPagesSlugs(): Array<Exclude<FoobarFlagPageSlug, "/">> {
-	return Object.values(FOOBAR_FLAGS).flatMap((challenge_obj) => {
-		if ("slug" in challenge_obj) {
-			if (challenge_obj.slug === "/") {
-				return [];
-			}
-			return challenge_obj.slug;
-		}
-		return [];
-	});
+	return Object.values(FOOBAR_REWARD_ADDRESSES).some((address) => address === slug);
 }

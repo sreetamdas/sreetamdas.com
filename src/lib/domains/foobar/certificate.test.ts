@@ -24,6 +24,10 @@ describe("Foobar certificate presentation", () => {
 			content: "https://example.com/api/foobar/certificate/cert-a/og.png",
 		});
 		expect(head.meta).toContainEqual({ property: "og:title", content: "Ada completed Foobar" });
+		expect(head.meta).toContainEqual({
+			name: "description",
+			content: "Ada reached the summit of the Foobar hunt on sreetamdas.com.",
+		});
 	});
 
 	test("formats completion dates deterministically in UTC", () => {

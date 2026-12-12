@@ -17,7 +17,7 @@ export function formatFoobarCertificateDate(timestamp: number): string {
 
 export function createFoobarCertificateHead(certificate: FoobarCertificate) {
 	const title = `${certificate.name} completed Foobar`;
-	const description = `${certificate.name} mapped every hidden corner of sreetamdas.com and completed the Foobar hunt.`;
+	const description = `${certificate.name} reached the summit of the Foobar hunt on sreetamdas.com.`;
 	const canonical = absoluteUrl(`/foobar/certificate/${certificate.certificateId}`);
 	const image = absoluteUrl(`/api/foobar/certificate/${certificate.certificateId}/og.png`);
 

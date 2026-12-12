@@ -8,7 +8,6 @@ import { Link } from "@tanstack/react-router";
 import { useShallow } from "zustand/react/shallow";
 
 import { useTrackEvent } from "@/lib/domains/Analytics";
-import { FOOBAR_FLAGS } from "@/lib/domains/foobar/flags";
 import { useGlobalStore } from "@/lib/domains/global";
 
 export const FoobarEntry = () => {
@@ -22,7 +21,7 @@ export const FoobarEntry = () => {
 
 	function handleXDiscovery() {
 		if (!unlocked) {
-			trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.unlocked.name } });
+			trackEvent("foobar", { props: { achievement: "unlocked" } });
 			setFoobarData({ unlocked: true });
 		}
 	}

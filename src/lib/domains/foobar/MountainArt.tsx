@@ -5,6 +5,8 @@
  * `onToggleAchievement` every row is a button that opens its field entry;
  * without it (the certificate) the picture is static.
  */
+import { type KeyboardEvent } from "react";
+
 import {
 	FOOBAR_ACHIEVEMENT_ORDER,
 	FOOBAR_ACHIEVEMENTS,
@@ -12,6 +14,7 @@ import {
 	type FoobarStars,
 	type FoobarTier,
 } from "./catalog";
+import { filterFoobarJournal, type FoobarJournalFilter } from "./dashboard-progress";
 import { FOOBAR_GLOW_CLASS, FOOBAR_STAR_TEXT_CLASS, FOOBAR_TIER_TEXT_CLASS } from "./karma";
 import { FOOBAR_MOUNTAIN, type FoobarMountainCell } from "./mountain";
 import { type FoobarDataType } from "./store";
@@ -31,6 +34,7 @@ type FoobarMountainArtProps = Pick<FoobarDataType, "completed"> & {
 	nextAchievement?: FoobarAchievement;
 	activeAchievement?: FoobarAchievement;
 	onToggleAchievement?: (achievement: FoobarAchievement) => void;
+	journalFilter?: FoobarJournalFilter;
 };
 
 export function FoobarMountainArt({
@@ -39,9 +43,14 @@ export function FoobarMountainArt({
 	nextAchievement,
 	activeAchievement,
 	onToggleAchievement,
+	journalFilter = "all",
 }: FoobarMountainArtProps) {
+	const visible = filterFoobarJournal(FOOBAR_ACHIEVEMENT_ORDER, completed, journalFilter);
+	const visibleRows = FOOBAR_MOUNTAIN.rows.filter(({ achievement }) =>
+		visible.includes(achievement),
+	);
 	const firstRowOfTier = new Map<FoobarTier, FoobarAchievement>();
-	for (const { achievement } of FOOBAR_MOUNTAIN.rows) {
+	for (const { achievement } of visibleRows) {
 		const { tier } = FOOBAR_ACHIEVEMENTS[achievement];
 		if (!firstRowOfTier.has(tier)) firstRowOfTier.set(tier, achievement);
 	}
@@ -65,7 +74,14 @@ export function FoobarMountainArt({
 				</span>
 			</div>
 			<ol aria-label="Discoveries, summit first" className="m-0 list-none p-0">
-				{FOOBAR_MOUNTAIN.rows.map(({ achievement, cells }) => {
+				{visibleRows.length === 0 ? (
+					<li className="py-3 text-karma-comment">
+						{journalFilter === "found"
+							? "Nothing found yet — the mountain is quiet."
+							: "Nothing left to find on this trail."}
+					</li>
+				) : null}
+				{visibleRows.map(({ achievement, cells }) => {
 					const metadata = FOOBAR_ACHIEVEMENTS[achievement];
 					const found = completed.includes(achievement);
 					const star = stars[achievement];
@@ -95,7 +111,15 @@ export function FoobarMountainArt({
 							</span>
 							<span>
 								<span className={isActive ? "text-foreground" : "text-karma-comment"}>
-									{String(number).padStart(2, " ")}
+									{!found &&
+									onToggleAchievement &&
+									["gone", "history", "humans", "metadata", "empires", "ink"].includes(
+										achievement,
+									) ? (
+										<span className="text-karma-lavender">new</span>
+									) : (
+										String(number).padStart(2, " ")
+									)}
 								</span>{" "}
 								{star ? (
 									<span className={`${FOOBAR_STAR_TEXT_CLASS[star]} ${FOOBAR_GLOW_CLASS}`}>*</span>
@@ -122,6 +146,7 @@ export function FoobarMountainArt({
 									className={`${ROW_GRID} w-max cursor-pointer text-left hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-karma-yellow aria-expanded:bg-foreground/10`}
 									id={`foobar-achievement-trigger-${achievement}`}
 									onClick={() => onToggleAchievement(achievement)}
+									onKeyDown={handleRowKeys}
 									type="button"
 								>
 									{content}
@@ -160,6 +185,28 @@ export function FoobarMountainArt({
 			))}
 		</div>
 	);
+}
+
+function handleRowKeys(event: KeyboardEvent<HTMLButtonElement>) {
+	const list = event.currentTarget.closest("ol");
+	const buttons = list ? [...list.querySelectorAll("button")] : [event.currentTarget];
+	const current = buttons.indexOf(event.currentTarget);
+	if (event.key === "Escape") {
+		if (event.currentTarget.getAttribute("aria-expanded") === "true") {
+			event.currentTarget.click();
+		}
+		return;
+	}
+	const first = 0;
+	const last = buttons.length - 1;
+	let next: number | null = null;
+	if (event.key === "ArrowDown") next = Math.min(last, current + 1);
+	else if (event.key === "ArrowUp") next = Math.max(first, current - 1);
+	else if (event.key === "Home") next = first;
+	else if (event.key === "End") next = last;
+	if (next === null) return;
+	event.preventDefault();
+	buttons[next]?.focus();
 }
 
 function TierLabel({

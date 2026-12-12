@@ -14,10 +14,12 @@ import { useGlobalStore } from "@/lib/domains/global";
 import { captureException } from "@/lib/domains/Sentry";
 
 import { Bracketed } from "./Bracketed";
-import { mergeFoobarProgress } from "./cloud-progress";
+import { FOOBAR_ACHIEVEMENTS } from "./catalog";
+import { hasSavedSummit, mergeFoobarProgress } from "./cloud-progress";
 import {
 	enableFoobarProgressServerFn,
 	fetchFoobarBootstrapServerFn,
+	fetchHuntStatistics,
 	resetFoobarProgressServerFn,
 	setFoobarPublicProfileServerFn,
 	syncFoobarProgressServerFn,
@@ -44,8 +46,10 @@ function withLatestLocalProgress(synced: FoobarDataType): FoobarDataType {
 
 export function CloudProgressPanel({
 	onUserNameChange,
+	onFinishChange,
 }: {
 	onUserNameChange?: (name: string | null) => void;
+	onFinishChange: (finish: number | null) => void;
 }) {
 	const { foobarData, setFoobarData, hasHydrated } = useGlobalStore(
 		useShallow((state) => ({
@@ -285,9 +289,11 @@ export function CloudProgressPanel({
 		setReloadKey((value) => value + 1);
 	}
 
-	const community = bootstrap?.community ?? { finisherCount: 0, leaderboard: [] };
+	const community = bootstrap?.community ?? { leaderboard: [] };
 	const userName = bootstrap?.user?.name ?? null;
 	useEffect(() => onUserNameChange?.(userName), [onUserNameChange, userName]);
+	const finish = bootstrap?.cloud?.completedAt ?? null;
+	useEffect(() => onFinishChange(finish), [onFinishChange, finish]);
 
 	return (
 		<section aria-labelledby="foobar-cloud-title" className="border-t border-karma-rule pt-4">
@@ -295,9 +301,6 @@ export function CloudProgressPanel({
 				<h3 id="foobar-cloud-title" className="font-bold text-foreground">
 					Cloud save
 				</h3>
-				<p className="text-xs text-karma-comment">
-					{community.finisherCount} {community.finisherCount === 1 ? "finisher" : "finishers"}
-				</p>
 			</div>
 			{failedOperation ? (
 				<div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="alert">
@@ -328,7 +331,7 @@ export function CloudProgressPanel({
 							<Bracketed>Sign out</Bracketed>
 						</button>
 					</div>
-					{bootstrap.cloud?.progress.all_achievements && bootstrap.cloud.completedAt !== null ? (
+					{bootstrap.cloud && hasSavedSummit(bootstrap.cloud) ? (
 						<label className="flex min-h-11 max-w-md items-start gap-2 py-2">
 							<input
 								checked={bootstrap.cloud.publicProfile}
@@ -386,6 +389,13 @@ export function CloudProgressPanel({
 				</div>
 			)}
 
+			{foobarData.all_achievements ||
+			finish !== null ||
+			foobarData.clues_seen.some(
+				(clue) => clue.id === "completed:completed" && clue.seen_at !== null,
+			) ? (
+				<HuntStatistics />
+			) : null}
 			{community.leaderboard.length > 0 ? (
 				<div className="mt-5">
 					<h4 id="foobar-finishers-title" className="text-xs text-karma-comment">
@@ -406,6 +416,55 @@ export function CloudProgressPanel({
 					</ul>
 				</div>
 			) : null}
+		</section>
+	);
+}
+
+function HuntStatistics() {
+	const [stats, setStats] = useState<Awaited<ReturnType<typeof fetchHuntStatistics>>>();
+	const [failed, setFailed] = useState(false);
+	useEffect(() => {
+		void fetchHuntStatistics().then(setStats, () => setFailed(true));
+	}, []);
+
+	return (
+		<section className="mt-6 space-y-2" aria-labelledby="summit-stats">
+			<h4 id="summit-stats" className="text-karma-yellow">
+				From the summit
+			</h4>
+			{failed ? (
+				<p>Hunt statistics are unavailable right now.</p>
+			) : stats === undefined ? (
+				<p>Counting synced hunts…</p>
+			) : stats === null ? (
+				<p>Too few synced hunts to show statistics yet.</p>
+			) : (
+				<>
+					<p>
+						{stats.hunters} synced hunters
+						{stats.finishers !== null
+							? `, ${stats.finishers} finishers (${Math.round((100 * stats.finishers) / stats.hunters)}%)`
+							: ""}
+						.
+					</p>
+					{stats.discoveries.length > 0 ? (
+						<details>
+							<summary className="cursor-pointer py-3">Discovery rates, rarest first</summary>
+							<ul className="max-w-md">
+								{stats.discoveries.map(({ achievement, percent }) => (
+									<li key={achievement} className="flex justify-between gap-4">
+										{FOOBAR_ACHIEVEMENTS[achievement].title}
+										<span className="tabular-nums">{percent}%</span>
+									</li>
+								))}
+							</ul>
+						</details>
+					) : null}
+					<p className="text-xs text-karma-comment">
+						Cloud saves only. Groups smaller than five are hidden.
+					</p>
+				</>
+			)}
 		</section>
 	);
 }

@@ -174,7 +174,7 @@ test("orients hunters and keeps one field entry open", async ({ page }) => {
 	await page.goto("/foobar");
 
 	await expect(page.getByRole("heading", { level: 1, name: "Foobar" })).toBeVisible();
-	await expect(page.getByText("2 of 25 weird things found.", { exact: true })).toBeVisible();
+	await expect(page.getByText("2 of 23 required found.", { exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Continue hunting" }).click();
 	await expect(
 		page.getByRole("button", { name: "Close field entry for Behind the Screens" }),
@@ -239,6 +239,105 @@ test("clears a hint acknowledgment when another badge collapses it", async ({ pa
 	await expect(reopened.getByText("Hint 1 remembered.")).toHaveCount(0);
 });
 
+test("keeps Continue hunting on the required trail", async ({ page }) => {
+	await seedProgress(page, {
+		...legacyProgress,
+		completed: FOOBAR_COMPLETION_PREREQUISITES.filter((achievement) => achievement !== "og-qr"),
+	});
+	await page.goto("/foobar");
+
+	await expect(page.getByText("22 of 23 required found.", { exact: true })).toBeVisible();
+	await expect(page.getByText("· 0/7 bonus", { exact: true })).toBeVisible();
+	await expect(page.getByText("Next: Card Trick", { exact: true })).toBeVisible();
+	await page.getByRole("button", { name: "Continue hunting" }).click();
+	await expect(
+		page.getByRole("button", { name: "Close field entry for Card Trick" }),
+	).toBeFocused();
+});
+
+test("celebrates the summit without claiming the bonus", async ({ page }) => {
+	await seedProgress(page, {
+		...legacyProgress,
+		completed: [...FOOBAR_COMPLETION_PREREQUISITES, "completed"],
+	});
+	await page.goto("/foobar");
+
+	await expect(page.getByText("23 of 23 required found.", { exact: true })).toBeVisible();
+	await expect(
+		page.getByText("Summit reached — the whole map is yours.", { exact: true }),
+	).toBeVisible();
+	await expect(
+		page.getByText("7 bonus discoveries are still out there.", { exact: true }),
+	).toBeVisible();
+	await expect(page.getByRole("button", { name: "Continue hunting" })).toHaveCount(0);
+	await page.getByRole("button", { name: "Chase the bonus: Wololo" }).click();
+	await expect(page.getByRole("button", { name: "Close field entry for Wololo" })).toBeFocused();
+});
+
+test("filters the journal to remaining or found discoveries", async ({ page }) => {
+	await seedProgress(page);
+	await page.goto("/foobar");
+
+	await page.getByRole("button", { name: "Found (2)" }).click();
+	await expect(
+		page.getByRole("button", { name: "Open field entry for X Marks the Spot" }),
+	).toBeVisible();
+	await expect(page.getByRole("button", { name: "Open field entry for Card Trick" })).toHaveCount(
+		0,
+	);
+
+	await page.getByRole("button", { name: "Remaining (29)" }).click();
+	await expect(page.getByRole("button", { name: "Open field entry for Card Trick" })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "Open field entry for X Marks the Spot" }),
+	).toHaveCount(0);
+});
+
+test("moves across mountain rows with arrow keys", async ({ page }) => {
+	await seedProgress(page);
+	await page.goto("/foobar");
+
+	await page.getByRole("button", { name: "Continue hunting" }).click();
+	await expect(
+		page.getByRole("button", { name: "Close field entry for Behind the Screens" }),
+	).toBeFocused();
+
+	await page.keyboard.press("ArrowDown");
+	const focused = await page.evaluate(
+		() => document.activeElement?.getAttribute("aria-label") ?? "",
+	);
+	expect(focused).toMatch(/field entry for/);
+	expect(focused).not.toBe("Close field entry for Behind the Screens");
+});
+
+test("shows the personal expedition from the local clue log", async ({ page }) => {
+	const dayMs = 24 * 60 * 60 * 1_000;
+	const now = Date.now();
+	await seedProgress(page, {
+		...legacyProgress,
+		completed: ["unlocked", "headers", "completed"],
+		clues_seen: [
+			{ id: "unlocked:completed", seen_at: now - 3 * dayMs - 3_600_000 },
+			{ id: "headers:hint:1", seen_at: now - 3 * dayMs },
+			{ id: "headers:completed", seen_at: now - 2 * dayMs },
+			{ id: "completed:completed", seen_at: now },
+		],
+	});
+	await page.goto("/foobar");
+
+	const expedition = page.locator("section", {
+		has: page.getByRole("heading", { name: "Expedition" }),
+	});
+	await expect(expedition).toBeVisible();
+	await expect(expedition.getByText("Started:")).toBeVisible();
+	await expect(expedition.getByText("Finished:")).toBeVisible();
+	await expect(expedition.getByText("3 days")).toBeVisible();
+	await expect(expedition.getByText("Hints opened:")).toBeVisible();
+	await expect(expedition.getByText("2 gold · 1 silver")).toBeVisible();
+	await expect(page.getByText("· summit reached")).toBeVisible();
+	await expect(page.getByText("new", { exact: true })).toHaveCount(6);
+});
+
 test("labels bonus achievements and laptop-only clues", async ({ page }) => {
 	await seedProgress(page);
 	await page.goto("/foobar");
@@ -260,11 +359,7 @@ test("awards completion as soon as the last prerequisite is found", async ({ pag
 	await page.goto(getFoobarRewardPath("og-qr"));
 
 	await expect.poll(() => hasPersistedAchievement(page, "completed")).toBe(true);
-	await expect(
-		page.getByText(`${FOOBAR_COMPLETION_PREREQUISITES.length + 1} of 25 weird things found.`, {
-			exact: true,
-		}),
-	).toBeVisible();
+	await expect(page.getByText("23 of 23 required found.", { exact: true })).toBeVisible();
 	await expect(page.locator("[data-foobar-tier-word]")).toHaveCount(0);
 	const reveal = page.getByTestId("foobar-achievement-reveal");
 	await expect(reveal).toContainText("Card Trick");
@@ -785,6 +880,21 @@ test("reveals the service-worker clue without touching normal traffic", async ({
 	expect(aboutResponse.status()).toBe(200);
 });
 
+test("desktop discovery needs a desktop; an unlocked hunter can type a cheat", async ({ page }) => {
+	await seedProgress(page);
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto(getFoobarRewardPath("devtools"));
+	await expect(page.getByText("Open this discovery on a desktop to collect it.")).toBeVisible();
+	expect(await hasPersistedAchievement(page, "devtools")).toBe(false);
+	await page.setViewportSize({ width: 1200, height: 900 });
+	await page.reload();
+	await expect.poll(() => hasPersistedAchievement(page, "devtools")).toBe(true);
+	await page.goto("/foobar");
+	await expect(page.getByText(getFoobarRewardPath("ink"), { exact: true })).toBeAttached();
+	await page.keyboard.type("robin hood");
+	await expect.poll(() => hasPersistedAchievement(page, "empires")).toBe(true);
+});
+
 test("unlocks campfire for two simultaneous hunters", async ({ browser }) => {
 	const firstContext = await browser.newContext();
 	const secondContext = await browser.newContext();
@@ -804,6 +914,12 @@ test("unlocks campfire for two simultaneous hunters", async ({ browser }) => {
 	}
 
 	await firstContext.close();
+	const late = await browser.newPage();
+	await isolatePresencePerWorker(late);
+	await seedProgress(late);
+	await late.goto("/foobar");
+	await expect.poll(() => hasPersistedAchievement(late, "campfire")).toBe(true);
+	await late.close();
 	await secondContext.close();
 });
 

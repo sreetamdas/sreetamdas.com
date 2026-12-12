@@ -66,11 +66,11 @@ export function renderFoobarCertificateCard(certificate: FoobarCertificate): str
 			<div style="display:flex;flex-direction:column;width:640px">
 				<div style="display:flex;font-size:24px;color:${KARMA.comment}">Certifies that</div>
 				<div style="display:flex;margin-top:8px;font-size:64px;font-weight:700;line-height:1.1;color:${TIER_COLOR.discovery}">${escapeHtml(certificate.name)}</div>
-				<div style="display:flex;margin-top:18px;font-size:26px;line-height:1.4">mapped every hidden corner and completed the Foobar hunt.</div>
+				<div style="display:flex;margin-top:18px;font-size:26px;line-height:1.4">reached the summit of the Foobar hunt.</div>
 				<div style="display:flex;margin-top:18px;font-size:26px;white-space:pre">${spans(split)}</div>
 				<div style="display:flex;margin-top:18px;font-size:22px;color:${KARMA.comment}">Completed ${escapeHtml(date)}</div>
 			</div>
-			<div style="display:flex;flex-direction:column;font-size:13px;line-height:1.2">${mountain}</div>
+			<div style="display:flex;flex-direction:column;font-size:11px;line-height:1.2">${mountain}</div>
 		</div>
 	</div>`.replaceAll(/>\s*\n\s*</g, "><");
 }

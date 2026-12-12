@@ -15,6 +15,12 @@ function read(path: string) {
 }
 
 describe("Foobar static clues", () => {
+	test("credits the humans and embeds a separate address in the logo metadata", () => {
+		expect(read("public/humans.txt")).toContain(getFoobarRewardPath("humans"));
+		expect(read("public/logo.svg")).toContain(
+			`<metadata>${getFoobarRewardPath("metadata")}</metadata>`,
+		);
+	});
 	test("leaves the paper-trail clue in robot and security policies", () => {
 		const paper_trail_path = getFoobarRewardPath("paper-trail");
 		expect(read("public/robots.txt")).toContain(paper_trail_path);

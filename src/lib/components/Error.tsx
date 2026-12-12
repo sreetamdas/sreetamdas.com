@@ -6,7 +6,6 @@ import { useShallow } from "zustand/react/shallow";
 
 import { Gradient } from "@/lib/components/Typography";
 import { useTrackEvent } from "@/lib/domains/Analytics";
-import { FOOBAR_FLAGS } from "@/lib/domains/foobar/flags";
 import { useGlobalStore } from "@/lib/domains/global";
 
 export const NotFound404 = ({ message }: { message?: ReactNode }) => {
@@ -44,9 +43,9 @@ export const NotFoundDogsLink = () => {
 	const trackEvent = useTrackEvent();
 
 	function handleDogsLinkClicked() {
-		if (!completed.includes(FOOBAR_FLAGS.dogs.name)) {
-			trackEvent("foobar", { props: { achievement: FOOBAR_FLAGS.dogs.name } });
-			completeFoobarFlag(FOOBAR_FLAGS.dogs.name);
+		if (!completed.includes("dogs")) {
+			trackEvent("foobar", { props: { achievement: "dogs" } });
+			completeFoobarFlag("dogs");
 		}
 	}
 

@@ -19,6 +19,13 @@ import { FOOBAR_REWARD_ADDRESSES } from "./codes";
 import { FOOBAR_FLAGS, type FoobarNavigableFlag } from "./flags";
 
 describe("Foobar catalogue", () => {
+	test.each(["gone", "history", "humans", "metadata", "empires", "ink"])(
+		"%s is a bonus, even for existing finishers",
+		(name) => {
+			expect(FOOBAR_ACHIEVEMENTS).toHaveProperty([name, "optional"], true);
+			expect(FOOBAR_REQUIRED_ACHIEVEMENTS).not.toContain(name);
+		},
+	);
 	test("defines all five tiers in progression order", () => {
 		expect(FOOBAR_TIER_ORDER).toEqual(["discovery", "browser", "archaeology", "protocol", "meta"]);
 		expect(FOOBAR_TIER_ORDER.map((tier) => FOOBAR_TIERS[tier].difficulty)).toEqual([1, 2, 3, 4, 5]);
@@ -139,7 +146,7 @@ describe("Foobar catalogue", () => {
 			if ("slug" in flag && flag.slug !== "/") slugs.push(flag.slug);
 		}
 
-		expect(slugs).toHaveLength(16);
+		expect(slugs).toHaveLength(21);
 		for (const slug of slugs) {
 			expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
 		}

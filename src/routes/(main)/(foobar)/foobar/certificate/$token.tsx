@@ -70,9 +70,7 @@ function FoobarCertificatePage() {
 			<h1 className="mt-1 text-4xl font-bold break-words text-karma-green [text-shadow:0_0_2px_currentColor,0_0_12px_rgb(123_216_143/0.55)] sm:text-5xl">
 				{certificate.name}
 			</h1>
-			<p className="mt-3 max-w-[56ch] text-foreground">
-				mapped every hidden corner and completed the Foobar hunt.
-			</p>
+			<p className="mt-3 max-w-[56ch] text-foreground">reached the summit of the Foobar hunt.</p>
 			<p className="mt-4">
 				<span className={`text-karma-yellow ${FOOBAR_GLOW_CLASS}`}>{completed.length}*</span>
 				<span className="text-karma-comment"> · </span>

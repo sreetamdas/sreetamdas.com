@@ -3,6 +3,11 @@
  * scripts, and tests. Kept free of React so non-UI callers can import it.
  */
 export const FOOBAR_REWARD_ADDRESSES = {
+	gone: "out-of-office",
+	history: "paper-trail",
+	humans: "cast-away",
+	metadata: "small-print",
+	ink: "ghost-writer",
 	"source-code": "skeleton-key",
 	headers: "duck-and-cover",
 	"dns-txt": "unlisted-number",

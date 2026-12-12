@@ -50,7 +50,7 @@ export function renderFoobarCertificateText(
 		"",
 		paint([{ text: "Certifies that", color: KARMA.comment }]),
 		`${NAME_INDENT}${color ? `\x1b[1m${sgr(TIER_COLOR.discovery)}${name}\x1b[22;39m` : name}`,
-		"mapped every hidden corner and completed the Foobar hunt.",
+		"reached the summit of the Foobar hunt.",
 		"",
 		paint(split),
 		"",
