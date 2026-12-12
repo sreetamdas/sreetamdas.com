@@ -52,8 +52,10 @@ export const Route = createFileRoute("/(main)/karma")({
 function KarmaPage() {
 	return (
 		<>
-			<h1 className="pt-10 pb-20 text-center font-serif text-9xl leading-none font-bold">Karma</h1>
-			<p className="text-center font-serif text-4xl font-medium tracking-tight">
+			<h1 className="pt-10 pb-20 text-center font-serif text-7xl leading-none font-bold break-words sm:text-9xl">
+				Karma
+			</h1>
+			<p className="text-center font-serif text-2xl font-medium tracking-tight sm:text-4xl">
 				A colorful VS Code theme
 			</p>
 

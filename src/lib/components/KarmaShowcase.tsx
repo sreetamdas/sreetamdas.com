@@ -34,28 +34,57 @@ type Props = {
 		};
 	}>;
 };
+
+type CopyFeedback = { status: "copied" | "failed"; color: string };
+
 export const KarmaShowcase = ({ examples }: Props) => {
 	const [isDefaultTheme, setIsDefaultTheme] = useState(true);
+	const [feedback, setFeedback] = useState<CopyFeedback | null>(null);
 
 	function handleThemeToggle(checked: boolean) {
 		setIsDefaultTheme(checked);
 	}
 
+	async function handleCopy(color: string) {
+		try {
+			await navigator.clipboard.writeText(color);
+			setFeedback({ status: "copied", color });
+		} catch {
+			setFeedback({ status: "failed", color });
+		}
+	}
+
+	const palette = isDefaultTheme ? KARMA_COLOR_PALETTE : KARMA_LIGHT_COLOR_PALETTE;
+
 	return (
 		<>
 			<div className="flex flex-wrap items-center justify-center gap-4 pt-12 sm:justify-between">
-				{(isDefaultTheme ? KARMA_COLOR_PALETTE : KARMA_LIGHT_COLOR_PALETTE).map((color) => (
-					<div
+				{palette.map((color) => (
+					<button
 						key={color}
-						data-dark-theme={isDefaultTheme ? isDefaultTheme : undefined}
-						className="grid h-28 w-20 place-content-center rounded-global font-mono text-foreground data-[dark-theme=true]:text-background"
+						type="button"
+						aria-label={`Copy ${color}`}
+						title={`Copy ${color}`}
+						onClick={() => {
+							void handleCopy(color);
+						}}
+						className="grid h-28 w-20 place-content-center rounded-global font-mono text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
 						style={{ backgroundColor: color }}
 					>
 						{color}
-					</div>
+					</button>
 				))}
 			</div>
-			<div className="flex flex-wrap justify-center gap-x-8 gap-y-3 py-10">
+			<div className="flex min-h-6 items-center justify-center pt-4" aria-live="polite">
+				{feedback === null ? null : feedback.status === "copied" ? (
+					<output className="font-mono text-sm">Copied {feedback.color} to clipboard</output>
+				) : (
+					<p role="alert" className="font-mono text-sm">
+						Copy failed for {feedback.color} - select and copy it manually
+					</p>
+				)}
+			</div>
+			<div className="flex flex-col items-center gap-4 py-10 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-8">
 				<a
 					className="link-base"
 					href="https://marketplace.visualstudio.com/items?itemName=SreetamD.karma"
@@ -71,7 +100,7 @@ export const KarmaShowcase = ({ examples }: Props) => {
 					View source
 				</a>
 			</div>
-			<div className="flex gap-8 pb-12">
+			<div className="flex flex-col gap-2 pb-12 sm:flex-row sm:gap-8">
 				<p className="sm:shrink-0">Check out examples:</p>
 				<ul className="flex flex-wrap gap-x-8 gap-y-2">
 					{examples.map(({ name }) => (

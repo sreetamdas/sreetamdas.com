@@ -233,6 +233,61 @@ test("karma route supports theme switching without losing the showcase", async (
 	);
 });
 
+test("karma swatches stay black-labelled and keyboard-copyable with no overflow at 320px", async ({
+	page,
+	context,
+}) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.goto("/karma");
+
+	const pinkSwatch = page.getByRole("button", { name: /copy #FC618D/i });
+	await waitForInteractive(pinkSwatch);
+
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+	);
+	expect(overflow).toBeLessThanOrEqual(1);
+
+	for (const swatch of await page.getByRole("button", { name: /copy #/i }).all()) {
+		await expect(swatch).toBeVisible();
+		const labelColor = await swatch.evaluate((element) => getComputedStyle(element).color);
+		expect(labelColor).toBe("rgb(0, 0, 0)");
+	}
+
+	await pinkSwatch.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("status")).toContainText("#FC618D");
+	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("#FC618D");
+
+	const themeSwitch = page.getByRole("switch");
+	await themeSwitch.click();
+	const blueSwatch = page.getByRole("button", { name: /copy #5688C7/i });
+	await expect(blueSwatch).toBeVisible();
+	const lightLabelColor = await blueSwatch.evaluate((element) => getComputedStyle(element).color);
+	expect(lightLabelColor).toBe("rgb(0, 0, 0)");
+	await blueSwatch.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("status")).toContainText("#5688C7");
+	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("#5688C7");
+
+	await page.evaluate(() => document.documentElement.setAttribute("data-color-scheme", "dark"));
+	const darkSiteLabelColor = await blueSwatch.evaluate(
+		(element) => getComputedStyle(element).color,
+	);
+	expect(darkSiteLabelColor).toBe("rgb(0, 0, 0)");
+
+	await page.evaluate(() => {
+		Object.defineProperty(navigator.clipboard, "writeText", {
+			configurable: true,
+			value: () => Promise.reject(new Error("denied")),
+		});
+	});
+	await blueSwatch.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("alert")).toContainText("#5688C7");
+});
+
 test("missing routes render the site 404 page", async ({ page }) => {
 	await page.goto("/this-route-should-not-exist", { waitUntil: "networkidle" });
 
