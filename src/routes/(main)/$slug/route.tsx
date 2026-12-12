@@ -43,7 +43,9 @@ function MDXPageSlugPage() {
 
 	return (
 		<>
-			<h1 className="pt-10 pb-20 font-serif text-8xl font-bold">/{post.page_slug}</h1>
+			<h1 className="pt-10 pb-12 font-serif text-[clamp(2rem,9vw,6rem)] font-bold wrap-anywhere sm:pb-20">
+				/{post.page_slug}
+			</h1>
 			{Renderable}
 			<StatsCounter />
 		</>

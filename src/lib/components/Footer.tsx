@@ -38,6 +38,10 @@ export const Footer = ({ children, className, gitHubStats }: FooterProps) => {
 					GitHub
 				</a>{" "}
 				&bull;{" "}
+				<a className="link-base" href="/workshop">
+					Workshop
+				</a>{" "}
+				&bull;{" "}
 				<Link className="link-base" to="/code-image">
 					Code image
 				</Link>{" "}

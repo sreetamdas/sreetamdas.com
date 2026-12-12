@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as mainRouteRouteImport } from './routes/(main)/route'
 import { Route as pureRouteRouteImport } from './routes/(pure)/route'
 import { Route as SlidesRouteRouteImport } from './routes/slides/route'
+import { Route as apiSandboxRouteImport } from './routes/(api)/sandbox'
 import { Route as mainIndexRouteRouteImport } from './routes/(main)/index/route'
 import { Route as mainSplatRouteImport } from './routes/(main)/$'
 import { Route as mainSlugRouteRouteImport } from './routes/(main)/$slug/route'
@@ -19,9 +20,11 @@ import { Route as mainAboutRouteRouteImport } from './routes/(main)/about/route'
 import { Route as mainBlogRouteRouteImport } from './routes/(main)/blog/route'
 import { Route as mainKarmaRouteRouteImport } from './routes/(main)/karma/route'
 import { Route as mainKeebsRouteRouteImport } from './routes/(main)/keebs/route'
+import { Route as mainMuseumRouteRouteImport } from './routes/(main)/museum/route'
 import { Route as mainNewsletterRouteRouteImport } from './routes/(main)/newsletter/route'
 import { Route as mainRwcRouteRouteImport } from './routes/(main)/rwc/route'
 import { Route as mainStatsRouteRouteImport } from './routes/(main)/stats/route'
+import { Route as mainWorkshopRouteRouteImport } from './routes/(main)/workshop/route'
 import { Route as pureCodeImageRouteRouteImport } from './routes/(pure)/code-image/route'
 import { Route as pureFancyPantsRouteRouteImport } from './routes/(pure)/fancy-pants/route'
 import { Route as pureResumeRouteRouteImport } from './routes/(pure)/resume/route'
@@ -67,6 +70,11 @@ const SlidesRouteRoute = SlidesRouteRouteImport.update({
   path: '/slides',
   getParentRoute: () => rootRouteImport,
 } as any)
+const apiSandboxRoute = apiSandboxRouteImport.update({
+  id: '/(api)/sandbox',
+  path: '/sandbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const mainIndexRouteRoute = mainIndexRouteRouteImport.update({
   id: '/',
   path: '',
@@ -102,6 +110,11 @@ const mainKeebsRouteRoute = mainKeebsRouteRouteImport.update({
   path: '/keebs',
   getParentRoute: () => mainRouteRoute,
 } as any)
+const mainMuseumRouteRoute = mainMuseumRouteRouteImport.update({
+  id: '/museum',
+  path: '/museum',
+  getParentRoute: () => mainRouteRoute,
+} as any)
 const mainNewsletterRouteRoute = mainNewsletterRouteRouteImport.update({
   id: '/newsletter',
   path: '/newsletter',
@@ -115,6 +128,11 @@ const mainRwcRouteRoute = mainRwcRouteRouteImport.update({
 const mainStatsRouteRoute = mainStatsRouteRouteImport.update({
   id: '/stats',
   path: '/stats',
+  getParentRoute: () => mainRouteRoute,
+} as any)
+const mainWorkshopRouteRoute = mainWorkshopRouteRouteImport.update({
+  id: '/workshop',
+  path: '/workshop',
   getParentRoute: () => mainRouteRoute,
 } as any)
 const pureCodeImageRouteRoute = pureCodeImageRouteRouteImport.update({
@@ -288,15 +306,18 @@ export interface FileRoutesByFullPath {
   '/blog': typeof mainBlogRouteRouteWithChildren
   '/karma': typeof mainKarmaRouteRoute
   '/keebs': typeof mainKeebsRouteRoute
+  '/museum': typeof mainMuseumRouteRoute
   '/newsletter': typeof mainNewsletterRouteRouteWithChildren
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
+  '/workshop': typeof mainWorkshopRouteRoute
   '/code-image': typeof pureCodeImageRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
   '/resume': typeof pureResumeRouteRoute
   '/version': typeof pureVersionRouteRoute
   '/slides/json-schema-form': typeof SlidesJsonSchemaFormRouteRoute
   '/slides/tanstack-start': typeof SlidesTanstackStartRouteRouteWithChildren
+  '/sandbox': typeof apiSandboxRoute
   '/$': typeof mainSplatRoute
   '/foobar': typeof mainfoobarFoobarRouteRouteWithChildren
   '/blog/$slug': typeof mainBlogSlugRouteRoute
@@ -331,14 +352,17 @@ export interface FileRoutesByTo {
   '/about': typeof mainAboutRouteRoute
   '/karma': typeof mainKarmaRouteRoute
   '/keebs': typeof mainKeebsRouteRoute
+  '/museum': typeof mainMuseumRouteRoute
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
+  '/workshop': typeof mainWorkshopRouteRoute
   '/code-image': typeof pureCodeImageRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
   '/resume': typeof pureResumeRouteRoute
   '/version': typeof pureVersionRouteRoute
   '/slides/json-schema-form': typeof SlidesJsonSchemaFormRouteRoute
   '/slides/tanstack-start': typeof SlidesTanstackStartRouteRouteWithChildren
+  '/sandbox': typeof apiSandboxRoute
   '/$': typeof mainSplatRoute
   '/blog/$slug': typeof mainBlogSlugRouteRoute
   '/newsletter/$slug': typeof mainNewsletterSlugRouteRoute
@@ -375,15 +399,18 @@ export interface FileRoutesById {
   '/(main)/blog': typeof mainBlogRouteRouteWithChildren
   '/(main)/karma': typeof mainKarmaRouteRoute
   '/(main)/keebs': typeof mainKeebsRouteRoute
+  '/(main)/museum': typeof mainMuseumRouteRoute
   '/(main)/newsletter': typeof mainNewsletterRouteRouteWithChildren
   '/(main)/rwc': typeof mainRwcRouteRoute
   '/(main)/stats': typeof mainStatsRouteRoute
+  '/(main)/workshop': typeof mainWorkshopRouteRoute
   '/(pure)/code-image': typeof pureCodeImageRouteRoute
   '/(pure)/fancy-pants': typeof pureFancyPantsRouteRoute
   '/(pure)/resume': typeof pureResumeRouteRoute
   '/(pure)/version': typeof pureVersionRouteRoute
   '/slides/json-schema-form': typeof SlidesJsonSchemaFormRouteRoute
   '/slides/tanstack-start': typeof SlidesTanstackStartRouteRouteWithChildren
+  '/(api)/sandbox': typeof apiSandboxRoute
   '/(main)/$': typeof mainSplatRoute
   '/(main)/(foobar)/foobar': typeof mainfoobarFoobarRouteRouteWithChildren
   '/(main)/blog/$slug': typeof mainBlogSlugRouteRoute
@@ -421,15 +448,18 @@ export interface FileRouteTypes {
     | '/blog'
     | '/karma'
     | '/keebs'
+    | '/museum'
     | '/newsletter'
     | '/rwc'
     | '/stats'
+    | '/workshop'
     | '/code-image'
     | '/fancy-pants'
     | '/resume'
     | '/version'
     | '/slides/json-schema-form'
     | '/slides/tanstack-start'
+    | '/sandbox'
     | '/$'
     | '/foobar'
     | '/blog/$slug'
@@ -464,14 +494,17 @@ export interface FileRouteTypes {
     | '/about'
     | '/karma'
     | '/keebs'
+    | '/museum'
     | '/rwc'
     | '/stats'
+    | '/workshop'
     | '/code-image'
     | '/fancy-pants'
     | '/resume'
     | '/version'
     | '/slides/json-schema-form'
     | '/slides/tanstack-start'
+    | '/sandbox'
     | '/$'
     | '/blog/$slug'
     | '/newsletter/$slug'
@@ -507,15 +540,18 @@ export interface FileRouteTypes {
     | '/(main)/blog'
     | '/(main)/karma'
     | '/(main)/keebs'
+    | '/(main)/museum'
     | '/(main)/newsletter'
     | '/(main)/rwc'
     | '/(main)/stats'
+    | '/(main)/workshop'
     | '/(pure)/code-image'
     | '/(pure)/fancy-pants'
     | '/(pure)/resume'
     | '/(pure)/version'
     | '/slides/json-schema-form'
     | '/slides/tanstack-start'
+    | '/(api)/sandbox'
     | '/(main)/$'
     | '/(main)/(foobar)/foobar'
     | '/(main)/blog/$slug'
@@ -548,6 +584,7 @@ export interface RootRouteChildren {
   mainRouteRoute: typeof mainRouteRouteWithChildren
   pureRouteRoute: typeof pureRouteRouteWithChildren
   SlidesRouteRoute: typeof SlidesRouteRouteWithChildren
+  apiSandboxRoute: typeof apiSandboxRoute
   apiApiCoffeeRoute: typeof apiApiCoffeeRoute
   apiApiPresenceRoute: typeof apiApiPresenceRoute
   apiApiStagingSmokeRoute: typeof apiApiStagingSmokeRoute
@@ -584,6 +621,13 @@ declare module '@tanstack/react-router' {
       path: '/slides'
       fullPath: '/slides'
       preLoaderRoute: typeof SlidesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(api)/sandbox': {
+      id: '/(api)/sandbox'
+      path: '/sandbox'
+      fullPath: '/sandbox'
+      preLoaderRoute: typeof apiSandboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(main)/': {
@@ -635,6 +679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainKeebsRouteRouteImport
       parentRoute: typeof mainRouteRoute
     }
+    '/(main)/museum': {
+      id: '/(main)/museum'
+      path: '/museum'
+      fullPath: '/museum'
+      preLoaderRoute: typeof mainMuseumRouteRouteImport
+      parentRoute: typeof mainRouteRoute
+    }
     '/(main)/newsletter': {
       id: '/(main)/newsletter'
       path: '/newsletter'
@@ -654,6 +705,13 @@ declare module '@tanstack/react-router' {
       path: '/stats'
       fullPath: '/stats'
       preLoaderRoute: typeof mainStatsRouteRouteImport
+      parentRoute: typeof mainRouteRoute
+    }
+    '/(main)/workshop': {
+      id: '/(main)/workshop'
+      path: '/workshop'
+      fullPath: '/workshop'
+      preLoaderRoute: typeof mainWorkshopRouteRouteImport
       parentRoute: typeof mainRouteRoute
     }
     '/(pure)/code-image': {
@@ -942,9 +1000,11 @@ interface mainRouteRouteChildren {
   mainBlogRouteRoute: typeof mainBlogRouteRouteWithChildren
   mainKarmaRouteRoute: typeof mainKarmaRouteRoute
   mainKeebsRouteRoute: typeof mainKeebsRouteRoute
+  mainMuseumRouteRoute: typeof mainMuseumRouteRoute
   mainNewsletterRouteRoute: typeof mainNewsletterRouteRouteWithChildren
   mainRwcRouteRoute: typeof mainRwcRouteRoute
   mainStatsRouteRoute: typeof mainStatsRouteRoute
+  mainWorkshopRouteRoute: typeof mainWorkshopRouteRoute
   mainSplatRoute: typeof mainSplatRoute
   mainfoobarFoobarRouteRoute: typeof mainfoobarFoobarRouteRouteWithChildren
 }
@@ -956,9 +1016,11 @@ const mainRouteRouteChildren: mainRouteRouteChildren = {
   mainBlogRouteRoute: mainBlogRouteRouteWithChildren,
   mainKarmaRouteRoute: mainKarmaRouteRoute,
   mainKeebsRouteRoute: mainKeebsRouteRoute,
+  mainMuseumRouteRoute: mainMuseumRouteRoute,
   mainNewsletterRouteRoute: mainNewsletterRouteRouteWithChildren,
   mainRwcRouteRoute: mainRwcRouteRoute,
   mainStatsRouteRoute: mainStatsRouteRoute,
+  mainWorkshopRouteRoute: mainWorkshopRouteRoute,
   mainSplatRoute: mainSplatRoute,
   mainfoobarFoobarRouteRoute: mainfoobarFoobarRouteRouteWithChildren,
 }
@@ -1017,6 +1079,7 @@ const rootRouteChildren: RootRouteChildren = {
   mainRouteRoute: mainRouteRouteWithChildren,
   pureRouteRoute: pureRouteRouteWithChildren,
   SlidesRouteRoute: SlidesRouteRouteWithChildren,
+  apiSandboxRoute: apiSandboxRoute,
   apiApiCoffeeRoute: apiApiCoffeeRoute,
   apiApiPresenceRoute: apiApiPresenceRoute,
   apiApiStagingSmokeRoute: apiApiStagingSmokeRoute,
