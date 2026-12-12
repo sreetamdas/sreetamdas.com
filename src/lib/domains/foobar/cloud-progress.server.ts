@@ -9,7 +9,6 @@ import { isFoobarProgressWithinLimit } from "./cloud-progress";
 import { normalizeFoobarData, type FoobarDataType } from "./store";
 
 export type FoobarCommunityView = {
-	finisherCount: number;
 	leaderboard: Array<{ name: string; completedAt: number; certificateId: string }>;
 };
 
@@ -28,7 +27,7 @@ export type FoobarBootstrap = {
 	community: FoobarCommunityView;
 };
 
-const EMPTY_COMMUNITY: FoobarCommunityView = { finisherCount: 0, leaderboard: [] };
+const EMPTY_COMMUNITY: FoobarCommunityView = { leaderboard: [] };
 
 export const fetchFoobarBootstrapServerFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<FoobarBootstrap> => {
@@ -45,6 +44,14 @@ export const fetchFoobarBootstrapServerFn = createServerFn({ method: "GET" }).ha
 		}
 	},
 );
+
+export const fetchHuntStatistics = createServerFn({ method: "GET" }).handler(async () => {
+	const [{ getDb }, { getHuntStatistics }] = await Promise.all([
+		import("@/db"),
+		import("./cloud-progress.data.server"),
+	]);
+	return getHuntStatistics(getDb());
+});
 
 export const syncFoobarProgressServerFn = createServerFn({ method: "POST" })
 	.validator((value) => ({ progress: normalizeFoobarData(readProgress(value)) }))

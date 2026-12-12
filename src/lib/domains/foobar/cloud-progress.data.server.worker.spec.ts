@@ -2,7 +2,7 @@
 Real-workerd coverage for certificate minting and the Finishers query. The unit
 tests inject a fake certificate ID factory and run in Node, which tolerates an
 unbound `crypto.randomUUID`; workerd throws "Illegal invocation" for the same
-call. The Finishers count relies on D1's json_each, so it is checked here too.
+call. Private finishes must persist without leaking through the public list.
 */
 
 import { env } from "cloudflare:workers";
@@ -39,6 +39,11 @@ describe("Foobar certificates on workerd", () => {
 		expect(cloud.certificateId).toMatch(
 			/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
 		);
-		expect((await getFoobarCommunity(db)).finisherCount).toBe(1);
+		expect(
+			await env.D1.prepare("SELECT count(completed_at) AS total FROM foobar_progress").first(
+				"total",
+			),
+		).toBe(1);
+		expect(await getFoobarCommunity(db)).toEqual({ leaderboard: [] });
 	});
 });

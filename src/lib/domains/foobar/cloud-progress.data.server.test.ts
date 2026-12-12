@@ -7,6 +7,7 @@ import * as schema from "@/db/schema";
 import { FOOBAR_COMPLETION_PREREQUISITES, FOOBAR_REQUIRED_ACHIEVEMENTS } from "./catalog";
 import {
 	getFoobarCommunity,
+	getHuntStatistics,
 	getFoobarCertificate,
 	loadFoobarProgressState,
 	loadFoobarProgress,
@@ -48,6 +49,33 @@ beforeEach(() => {
 });
 
 describe("Foobar cloud progress data", () => {
+	test("counts active synced hunters once, preserves old finishes and suppresses small groups", async () => {
+		for (let i = 0; i < 11; i++) {
+			const userId = `hunter-${i}`;
+			await addUser(userId, userId);
+			await db.insert(schema.foobarProgress).values({
+				userId,
+				progressJson: JSON.stringify({
+					...initialFoobarData,
+					unlocked: true,
+					completed: i < 5 ? ["headers", "headers", ...(i === 0 ? ["teapot"] : [])] : [],
+				}),
+				completedAt: i < 5 ? 42 : null,
+				syncEnabled: i !== 10,
+				createdAt: 1,
+				updatedAt: 42,
+			});
+			if (i === 3) expect(await getHuntStatistics(db)).toBeNull();
+		}
+		await addUser("visitor", "Visitor");
+		await syncFoobarProgress(db, "visitor", initialFoobarData, 10);
+		expect(await getHuntStatistics(db)).toEqual({
+			hunters: 10,
+			finishers: 5,
+			discoveries: [{ achievement: "headers", percent: 50 }],
+		});
+	});
+
 	test("merge-upserts progress and never lets stale writes erase discoveries", async () => {
 		await addUser("a", "Ada");
 		await syncFoobarProgress(
@@ -177,7 +205,7 @@ describe("Foobar cloud progress data", () => {
 			userId: "a",
 			progressJson: JSON.stringify({
 				...initialFoobarData,
-				completed: [...FOOBAR_COMPLETION_PREREQUISITES],
+				completed: FOOBAR_COMPLETION_PREREQUISITES.filter((id) => id !== "curl"),
 			}),
 			completedAt: 50,
 			certificateId: "cert-legacy",
@@ -196,16 +224,18 @@ describe("Foobar cloud progress data", () => {
 		await setFoobarPublicProfile(db, "b", true);
 
 		expect(await getFoobarCommunity(db)).toEqual({
-			finisherCount: 2,
 			leaderboard: [
 				{ name: "Ada", completedAt: 50, certificateId: "cert-legacy" },
 				{ name: "Bea", completedAt: 200, certificateId: "cert-b" },
 			],
 		});
-		expect(await getFoobarCertificate(db, "cert-legacy")).toMatchObject({ completedAt: 50 });
+		expect(await getFoobarCertificate(db, "cert-legacy")).toMatchObject({
+			completedAt: 50,
+			stars: { completed: "gold" },
+		});
 	});
 
-	test("counts every finisher but ranks only opted-in profiles", async () => {
+	test("lists only opted-in profiles without disclosing the private finisher count", async () => {
 		await addUser("a", "Ada");
 		await addUser("b", "Bea");
 		const complete = { ...initialFoobarData, completed: [...FOOBAR_REQUIRED_ACHIEVEMENTS] };
@@ -214,7 +244,6 @@ describe("Foobar cloud progress data", () => {
 		await setFoobarPublicProfile(db, "b", true);
 
 		expect(await getFoobarCommunity(db)).toEqual({
-			finisherCount: 2,
 			leaderboard: [{ name: "Bea", completedAt: 200, certificateId: "cert-b" }],
 		});
 	});

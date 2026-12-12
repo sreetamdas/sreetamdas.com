@@ -9,6 +9,10 @@ import { normalizeFoobarData, type FoobarClueSeen, type FoobarDataType } from ".
 // Every real trail fits comfortably; the cap only stops oversized writes into D1.
 export const FOOBAR_PROGRESS_MAX_JSON_LENGTH = 64 * 1024;
 
+export function hasSavedSummit(cloud: { completedAt: number | null } | null) {
+	return cloud !== null && cloud.completedAt !== null;
+}
+
 export function isFoobarProgressWithinLimit(value: unknown): boolean {
 	return (JSON.stringify(value) ?? "").length <= FOOBAR_PROGRESS_MAX_JSON_LENGTH;
 }

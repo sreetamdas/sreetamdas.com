@@ -12,7 +12,12 @@ import { and, asc, count, eq, isNotNull, sql } from "drizzle-orm";
 
 import { authUser, foobarProgress } from "@/db/schema";
 
-import { FOOBAR_ACHIEVEMENTS, FOOBAR_REQUIRED_ACHIEVEMENTS, getFoobarStars } from "./catalog";
+import {
+	FOOBAR_ACHIEVEMENTS,
+	FOOBAR_REQUIRED_ACHIEVEMENTS,
+	getFoobarStars,
+	isFoobarAchievement,
+} from "./catalog";
 import { mergeFoobarProgress } from "./cloud-progress";
 import { recordFoobarCloudOperation } from "./cloud-progress.observability.server";
 import { initialFoobarData, normalizeFoobarData, type FoobarDataType } from "./store";
@@ -38,7 +43,6 @@ export type FoobarLeaderboardEntry = {
 };
 
 export type FoobarCommunity = {
-	finisherCount: number;
 	leaderboard: Array<FoobarLeaderboardEntry>;
 };
 
@@ -224,27 +228,61 @@ function getFoobarFinishTime(progress: FoobarDataType, now: number): number {
 	return seenAt.length === 0 ? now : Math.min(now, Math.max(...seenAt));
 }
 
+export async function getHuntStatistics(db: FoobarProgressDb) {
+	const minimum = 5;
+	const active = and(
+		eq(foobarProgress.syncEnabled, true),
+		sql`(case when json_valid(${foobarProgress.progressJson}) then json_extract(${foobarProgress.progressJson}, '$.unlocked') end = 1 or ${foobarProgress.completedAt} is not null)`,
+	);
+	const [totals] = await db
+		.select({ hunters: count(), finishers: count(foobarProgress.completedAt) })
+		.from(foobarProgress)
+		.where(active);
+	if (!totals || totals.hunters < minimum) return null;
+	const { hunters, finishers } = totals;
+	const rows = await db
+		.select({
+			achievement: sql<string>`found.value`,
+			found: sql<number>`count(distinct ${foobarProgress.userId})`,
+		})
+		.from(foobarProgress)
+		.innerJoin(
+			sql`json_each(case when json_valid(${foobarProgress.progressJson}) then ${foobarProgress.progressJson} end, '$.completed') as found`,
+			sql`true`,
+		)
+		.where(active)
+		.groupBy(sql`found.value`)
+		.orderBy(sql`count(distinct ${foobarProgress.userId})`, sql`found.value`);
+	const publishable = (n: number) => n >= minimum && hunters - n >= minimum;
+	return {
+		hunters,
+		finishers: publishable(finishers) ? finishers : null,
+		discoveries: rows.flatMap(({ achievement, found }) =>
+			isFoobarAchievement(achievement) && achievement !== "completed" && publishable(found)
+				? [{ achievement, percent: Math.round((100 * found) / hunters) }]
+				: [],
+		),
+	};
+}
+
 export async function getFoobarCommunity(db: FoobarProgressDb): Promise<FoobarCommunity> {
-	const [countRows, leaderboardRows] = await Promise.all([
-		db.select({ value: count() }).from(foobarProgress).where(isNotNull(foobarProgress.completedAt)),
-		db
-			.select({
-				name: authUser.name,
-				completedAt: foobarProgress.completedAt,
-				certificateId: foobarProgress.certificateId,
-			})
-			.from(foobarProgress)
-			.innerJoin(authUser, eq(authUser.id, foobarProgress.userId))
-			.where(
-				and(
-					eq(foobarProgress.publicProfile, true),
-					isNotNull(foobarProgress.completedAt),
-					isNotNull(foobarProgress.certificateId),
-				),
-			)
-			.orderBy(asc(foobarProgress.completedAt))
-			.limit(20),
-	]);
+	const leaderboardRows = await db
+		.select({
+			name: authUser.name,
+			completedAt: foobarProgress.completedAt,
+			certificateId: foobarProgress.certificateId,
+		})
+		.from(foobarProgress)
+		.innerJoin(authUser, eq(authUser.id, foobarProgress.userId))
+		.where(
+			and(
+				eq(foobarProgress.publicProfile, true),
+				isNotNull(foobarProgress.completedAt),
+				isNotNull(foobarProgress.certificateId),
+			),
+		)
+		.orderBy(asc(foobarProgress.completedAt))
+		.limit(20);
 
 	const leaderboard = leaderboardRows.flatMap((row) =>
 		row.completedAt === null || row.certificateId === null
@@ -252,7 +290,7 @@ export async function getFoobarCommunity(db: FoobarProgressDb): Promise<FoobarCo
 			: [{ name: row.name, completedAt: row.completedAt, certificateId: row.certificateId }],
 	);
 
-	return { finisherCount: countRows[0]?.value ?? 0, leaderboard };
+	return { leaderboard };
 }
 
 export async function getFoobarCertificate(db: FoobarProgressDb, certificateId: string) {
@@ -269,11 +307,13 @@ export async function getFoobarCertificate(db: FoobarProgressDb, certificateId: 
 		.limit(1);
 	const row = rows[0];
 	if (!row || row.completedAt === null || row.certificateId === null) return null;
+	const progress = parseProgress(row.progressJson);
+	if (!progress.completed.includes("completed")) progress.completed.push("completed");
 	return {
 		name: row.name,
 		completedAt: row.completedAt,
 		certificateId: row.certificateId,
-		stars: getFoobarStars(parseProgress(row.progressJson)),
+		stars: getFoobarStars(progress),
 	};
 }
 

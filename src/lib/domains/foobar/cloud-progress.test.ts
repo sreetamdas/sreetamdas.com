@@ -1,7 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { isFoobarProgressWithinLimit, mergeFoobarProgress } from "./cloud-progress";
+import { hasSavedSummit, isFoobarProgressWithinLimit, mergeFoobarProgress } from "./cloud-progress";
 import { initialFoobarData, normalizeFoobarData } from "./store";
+
+test("historical finishers retain visibility controls even if today's hunt is incomplete", () => {
+	expect(hasSavedSummit({ completedAt: 42 })).toBe(true);
+	expect(hasSavedSummit({ completedAt: null })).toBe(false);
+	expect(hasSavedSummit(null)).toBe(false);
+});
 
 describe("Foobar cloud progress merge", () => {
 	test("combines complementary local and remote progress without erasing either side", () => {
