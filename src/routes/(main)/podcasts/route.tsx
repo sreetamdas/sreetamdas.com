@@ -11,7 +11,12 @@ import {
 	PODCAST_LISTENING_SNAPSHOT_DATE,
 	TIME_SAVED_SECONDS,
 } from "./-data";
-import { audioThroughSeconds, formatDaysHoursLong, formatMonthYearLong } from "./-insights";
+import {
+	audioThroughSeconds,
+	formatDaysHoursWords,
+	formatMonthYearLong,
+	formatWholeDays,
+} from "./-insights";
 import { LedgerSection } from "./-ledger";
 import { MethodsSection, MonthlySection, TimeSavedSection, TopShowsSection } from "./-sections";
 
@@ -53,14 +58,16 @@ function PodcastsPage() {
 		<>
 			<h1 className="pt-10 font-serif text-6xl leading-none font-bold sm:text-8xl">/podcasts</h1>
 
-			<p className="mt-14 font-serif text-4xl leading-tight font-bold text-balance sm:mt-20 sm:text-5xl">
-				{formatDaysHoursLong(LIFETIME_LISTENED_SECONDS)} of podcasts since{" "}
-				{formatMonthYearLong(LISTENING_SINCE)}.
+			<p className="mt-14 font-serif text-5xl leading-[0.95] font-bold text-balance sm:mt-20 sm:text-7xl">
+				{formatDaysHoursWords(LIFETIME_LISTENED_SECONDS)}
+			</p>
+			<p className="mt-3 font-serif text-2xl text-foreground/80 sm:text-3xl">
+				of podcasts since {formatMonthYearLong(LISTENING_SINCE)}.
 			</p>
 			<p className="mt-5 text-lg text-pretty text-foreground/75">
-				About{" "}
-				{formatDaysHoursLong(audioThroughSeconds(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS))} of
-				audio got through in that time.
+				Sped up and trimmed, that covered about{" "}
+				{formatWholeDays(audioThroughSeconds(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS))} of
+				audio.
 			</p>
 
 			<TimeSavedSection />

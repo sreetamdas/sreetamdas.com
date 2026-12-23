@@ -114,6 +114,22 @@ export function formatDaysHoursLong(seconds: number): string {
 	return `${hours} hour${hours === 1 ? "" : "s"}`;
 }
 
+export function formatDaysHoursWords(seconds: number): string {
+	const { days, hours } = daysAndHours(seconds);
+	if (days > 0 && hours > 0) {
+		return `${days} day${days === 1 ? "" : "s"} ${hours} hour${hours === 1 ? "" : "s"}`;
+	}
+	if (days > 0) {
+		return `${days} day${days === 1 ? "" : "s"}`;
+	}
+	return `${hours} hour${hours === 1 ? "" : "s"}`;
+}
+
+export function formatWholeDays(seconds: number): string {
+	const days = Math.round(seconds / 86_400);
+	return `${days} day${days === 1 ? "" : "s"}`;
+}
+
 export function formatHoursMinutes(seconds: number): string {
 	const hours = Math.floor(seconds / 3_600);
 	const minutes = Math.floor((seconds % 3_600) / 60);
@@ -209,7 +225,7 @@ export function buildWaterfall(
 	});
 	rows.push({
 		key: "audio",
-		label: "Audio got through",
+		label: "Audio covered",
 		seconds: audioSeconds,
 		startPercent: 0,
 		widthPercent: 100,

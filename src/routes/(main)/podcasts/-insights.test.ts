@@ -19,6 +19,8 @@ import {
 	formatDayMonth,
 	formatDaysHours,
 	formatDaysHoursLong,
+	formatDaysHoursWords,
+	formatWholeDays,
 	formatFullDate,
 	formatHours,
 	formatHoursMinutes,
@@ -44,6 +46,7 @@ describe("lifetime listening and time saved", () => {
 	test("listened total formats as 29d 18h from October 2018", () => {
 		expect(formatDaysHours(LIFETIME_LISTENED_SECONDS)).toBe("29d 18h");
 		expect(formatDaysHoursLong(LIFETIME_LISTENED_SECONDS)).toBe("29 days and 18 hours");
+		expect(formatDaysHoursWords(LIFETIME_LISTENED_SECONDS)).toBe("29 days 18 hours");
 		expect(formatMonthYearLong(LISTENING_SINCE)).toBe("October 2018");
 	});
 
@@ -59,6 +62,10 @@ describe("lifetime listening and time saved", () => {
 		expect(
 			formatDaysHours(audioThroughSeconds(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS)),
 		).toBe("55d 10h");
+		expect(
+			formatWholeDays(audioThroughSeconds(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS)),
+		).toBe("55 days");
+		expect(formatWholeDays(86_400)).toBe("1 day");
 		expect(audioThroughRatio(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS)).toBeCloseTo(1.86, 2);
 	});
 
@@ -87,6 +94,7 @@ describe("lifetime listening and time saved", () => {
 		expect(segmentWidth).toBeCloseTo(100, 6);
 		expect(rows[4]?.startPercent).toBe(0);
 		expect(rows[4]?.widthPercent).toBe(100);
+		expect(rows[4]?.label).toBe("Audio covered");
 		expect(rows[4]?.seconds).toBe(
 			audioThroughSeconds(LIFETIME_LISTENED_SECONDS, TIME_SAVED_SECONDS),
 		);
