@@ -100,65 +100,63 @@ export function TopShowsSection() {
 		<section className={BREAKOUT_CLASS_NAME} style={BREAKOUT_STYLE}>
 			<h2 className="font-serif text-4xl font-bold">Where the hours went</h2>
 			<p className="mt-3 font-serif text-3xl font-bold text-balance">
-				{topShowShortName} alone is {topShowShare}% of it.
+				{topShowShortName} alone is {topShowShare}% of the hours.
 			</p>
 			<p className="mt-3 max-w-[62ch] text-foreground/70">
-				Each square&apos;s area is proportional to its hours of audio. &ldquo;It&rdquo; is{" "}
 				{formatCount(Math.round(LIBRARY_TOTALS.progressHours))} hours of audio with playback
-				progress across {LIBRARY_TOTALS.podcastsWithProgress} shows.
+				progress, across {LIBRARY_TOTALS.podcastsWithProgress} shows. Each square&apos;s area is
+				proportional to its hours.
 			</p>
-			<div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
-				<div className="flex w-full max-w-[520px] items-end gap-1 sm:gap-2">
-					{summary.topShows.map((record) => (
-						<div
-							key={record.uuid}
-							className="aspect-square min-w-0"
-							style={{ flex: `${Math.sqrt(record.progressHours)} 1 0` }}
-						>
-							<img
-								src={artworkUrl(record.uuid)}
-								alt=""
-								width={200}
-								height={200}
-								loading="eager"
-								decoding="async"
-								className="h-full w-full rounded-global object-cover"
-							/>
-						</div>
-					))}
+			<div className="mt-8 flex w-full max-w-[720px] items-end gap-1 sm:gap-2">
+				{summary.topShows.map((record) => (
 					<div
-						className="flex aspect-square min-w-0 items-center justify-center border border-foreground/30 bg-foreground/5 p-1 text-center"
-						style={{ flex: `${Math.sqrt(summary.restHours)} 1 0` }}
+						key={record.uuid}
+						className="aspect-square min-w-0"
+						style={{ flex: `${Math.sqrt(record.progressHours)} 1 0` }}
 					>
-						<span className="text-sm text-foreground/75">{summary.restShowCount} other shows</span>
+						<img
+							src={artworkUrl(record.uuid)}
+							alt=""
+							width={200}
+							height={200}
+							loading="eager"
+							decoding="async"
+							className="h-full w-full rounded-global object-cover"
+						/>
 					</div>
+				))}
+				<div
+					className="flex aspect-square min-w-0 items-center justify-center border border-foreground/30 bg-foreground/5 p-1 text-center"
+					style={{ flex: `${Math.sqrt(summary.restHours)} 1 0` }}
+				>
+					<span className="text-sm text-foreground/75">{summary.restShowCount} other shows</span>
 				</div>
-				<ol>
-					{summary.topShows.map((record) => (
-						<li
-							key={record.uuid}
-							className="flex items-baseline justify-between gap-4 border-b border-foreground/15 py-2.5"
-						>
-							<span className="min-w-0 font-medium">{record.title}</span>
-							<span className="flex shrink-0 items-baseline gap-4 tabular-nums">
-								<span>{formatHours(record.progressHours)}</span>
-								<span className="w-14 text-right text-foreground/70">
-									{sharePercent(record.progressHours, LIBRARY_TOTALS.progressHours).toFixed(1)}%
-								</span>
-							</span>
-						</li>
-					))}
-					<li className="flex items-baseline justify-between gap-4 border-b border-foreground/15 py-2.5">
-						<span className="min-w-0 text-foreground/80">{summary.restShowCount} other shows</span>
+			</div>
+			<ol className="mt-8 sm:grid sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3 sm:gap-x-10">
+				{summary.topShows.map((record) => (
+					<li
+						key={record.uuid}
+						className="flex items-baseline justify-between gap-4 border-b border-foreground/15 py-2.5"
+					>
+						<span className="min-w-0 font-medium">{record.title}</span>
 						<span className="flex shrink-0 items-baseline gap-4 tabular-nums">
-							<span>{formatHours(summary.restHours)}</span>
+							<span>{formatHours(record.progressHours)}</span>
 							<span className="w-14 text-right text-foreground/70">
-								{summary.restSharePercent.toFixed(1)}%
+								{sharePercent(record.progressHours, LIBRARY_TOTALS.progressHours).toFixed(1)}%
 							</span>
 						</span>
 					</li>
-				</ol>
-			</div>
+				))}
+				<li className="flex items-baseline justify-between gap-4 border-b border-foreground/15 py-2.5">
+					<span className="min-w-0 text-foreground/80">{summary.restShowCount} other shows</span>
+					<span className="flex shrink-0 items-baseline gap-4 tabular-nums">
+						<span>{formatHours(summary.restHours)}</span>
+						<span className="w-14 text-right text-foreground/70">
+							{summary.restSharePercent.toFixed(1)}%
+						</span>
+					</span>
+				</li>
+			</ol>
 			<div className="mt-10 flex flex-wrap gap-x-12 gap-y-4">
 				<p className="flex items-baseline gap-2 text-foreground/70">
 					<span className="font-serif text-3xl font-bold text-foreground tabular-nums">
@@ -202,146 +200,143 @@ export function MonthlySection() {
 		<section className={BREAKOUT_CLASS_NAME} style={BREAKOUT_STYLE}>
 			<h2 className="font-serif text-4xl font-bold">Month by month</h2>
 			<figure className="mt-8">
-				<div className="flex gap-3" aria-hidden="true">
-					<div className="relative h-[208px] w-8 shrink-0 sm:h-[220px]">
-						{MONTHLY_TICKS.map((tick) => (
-							<span
-								key={tick}
-								className="absolute right-0 font-mono text-xs text-foreground/60 tabular-nums"
-								style={{
-									bottom: `${heightPercent(tick)}%`,
-									transform: "translateY(50%)",
-								}}
-							>
-								{tick}
-								{tick === 0 ? "" : "h"}
-							</span>
-						))}
-					</div>
-					<div className="min-w-0 flex-1">
-						<div className="relative h-[208px] sm:h-[220px]">
-							{MONTHLY_TICKS.map((tick) => (
-								<div
-									key={tick}
-									className={
-										tick === 0
-											? "absolute right-0 left-0 border-t border-foreground/30"
-											: "absolute right-0 left-0 border-t border-foreground/10"
-									}
-									style={{ bottom: `${heightPercent(tick)}%` }}
-								/>
-							))}
-							{average2025 && first2026Index > 0 ? (
-								<div
-									className="absolute border-t border-dashed border-foreground/50"
-									style={{
-										left: 0,
-										width: `${(first2026Index / totalMonths) * 100}%`,
-										bottom: `${heightPercent(average2025.hours)}%`,
-									}}
-								/>
-							) : null}
-							{average2026 && first2026Index > 0 ? (
-								<div
-									className="absolute border-t border-dashed border-foreground/50"
-									style={{
-										left: `${(first2026Index / totalMonths) * 100}%`,
-										width: `${((totalMonths - 1 - first2026Index) / totalMonths) * 100}%`,
-										bottom: `${heightPercent(average2026.hours)}%`,
-									}}
-								/>
-							) : null}
-							<div className="absolute inset-0 flex items-end gap-[2px]">
-								{MONTHLY_LISTENING_HOURS.map((entry, index) => (
-									<div
-										key={entry.month}
-										className={
-											index === totalMonths - 1
-												? "min-w-0 flex-1 border border-primary bg-foreground/5"
-												: "min-w-0 flex-1 rounded-t-[4px] bg-primary/80"
-										}
-										style={
-											index === totalMonths - 1
-												? {
-														height: `${heightPercent(entry.hours)}%`,
-														borderRadius: "4px 4px 0 0",
-													}
-												: { height: `${heightPercent(entry.hours)}%` }
-										}
-									/>
-								))}
-							</div>
-							{peakIndex >= 0 ? (
-								<span
-									className="absolute hidden -translate-x-1/2 text-sm font-medium whitespace-nowrap tabular-nums sm:block"
-									style={{
-										left: `${centerPercent(peakIndex)}%`,
-										bottom: `calc(${heightPercent(insights.peak.hours)}% + 8px)`,
-									}}
-								>
-									{Math.round(insights.peak.hours)}h, {formatMonthYear(insights.peak.month)}
-								</span>
-							) : null}
-							{partialEntry ? (
-								<span
-									className="absolute hidden text-sm whitespace-nowrap tabular-nums sm:block"
-									style={{
-										right: 0,
-										bottom: `calc(${heightPercent(partialEntry.hours)}% + 8px)`,
-									}}
-								>
-									to {formatDayMonth(HEATMAP_SUMMARY.to)}
-								</span>
-							) : null}
-							{zeroEntry && zeroIndex >= 0 ? (
-								<span
-									className="absolute hidden -translate-x-1/2 rounded-global bg-background px-1.5 py-0.5 text-sm whitespace-nowrap sm:block"
-									style={{
-										left: `${centerPercent(zeroIndex)}%`,
-										bottom: 8,
-									}}
-								>
-									Nothing in {formatMonthYearLong(zeroEntry.month)}
-								</span>
-							) : null}
+				<div aria-hidden="true">
+					<div className="flex gap-3">
+						<div className="w-8 shrink-0" />
+						<div className="grid flex-1 grid-cols-2 gap-3">
 							{average2025 ? (
-								<span
-									className="absolute hidden bg-background px-1 py-0.5 text-xs whitespace-nowrap tabular-nums sm:block"
-									style={{
-										left: 0,
-										bottom: `calc(${heightPercent(average2025.hours)}% + 6px)`,
-									}}
-								>
-									2025 average {average2025.hours.toFixed(1)}h
-								</span>
+								<p className="text-center text-sm text-foreground/80 tabular-nums">
+									<span className="mr-2 inline-block h-0 w-6 border-t-2 border-dashed border-foreground/70 align-middle" />
+									{average2025.label}: {average2025.hours.toFixed(1)}h
+								</p>
 							) : null}
-							{average2026 && first2026Index > 0 ? (
-								<span
-									className="absolute hidden bg-background px-1 py-0.5 text-xs whitespace-nowrap tabular-nums sm:block"
-									style={{
-										left: `calc(${(first2026Index / totalMonths) * 100}% + 6px)`,
-										bottom: `calc(${heightPercent(average2026.hours)}% + 6px)`,
-									}}
-								>
-									2026 Jan–Nov average {average2026.hours.toFixed(1)}h
-								</span>
+							{average2026 ? (
+								<p className="text-center text-sm text-foreground/80 tabular-nums">
+									<span className="mr-2 inline-block h-0 w-6 border-t-2 border-dashed border-foreground/70 align-middle" />
+									{average2026.label}: {average2026.hours.toFixed(1)}h
+								</p>
 							) : null}
 						</div>
-						<div className="relative mt-2 h-6 text-sm text-foreground/70">
-							<span
-								className="absolute -translate-x-1/2"
-								style={{ left: `${(first2026Index / totalMonths / 2) * 100}%` }}
-							>
-								2025
-							</span>
-							<span
-								className="absolute -translate-x-1/2"
-								style={{
-									left: `${((first2026Index + totalMonths) / totalMonths / 2) * 100}%`,
-								}}
-							>
-								2026
-							</span>
+					</div>
+					<div className="mt-2 flex gap-3">
+						<div className="relative h-[208px] w-8 shrink-0 sm:h-[220px]">
+							{MONTHLY_TICKS.map((tick) => (
+								<span
+									key={tick}
+									className="absolute right-0 font-mono text-xs text-foreground/60 tabular-nums"
+									style={{
+										bottom: `${heightPercent(tick)}%`,
+										transform: "translateY(50%)",
+									}}
+								>
+									{tick}
+									{tick === 0 ? "" : "h"}
+								</span>
+							))}
+						</div>
+						<div className="min-w-0 flex-1">
+							<div className="relative h-[208px] sm:h-[220px]">
+								{MONTHLY_TICKS.map((tick) => (
+									<div
+										key={tick}
+										className={
+											tick === 0
+												? "absolute right-0 left-0 border-t border-foreground/30"
+												: "absolute right-0 left-0 border-t border-foreground/10"
+										}
+										style={{ bottom: `${heightPercent(tick)}%` }}
+									/>
+								))}
+								<div className="absolute inset-0 flex items-end gap-[2px]">
+									{MONTHLY_LISTENING_HOURS.map((entry, index) => (
+										<div
+											key={entry.month}
+											className={
+												index === totalMonths - 1
+													? "min-w-0 flex-1 border border-primary bg-foreground/5"
+													: "min-w-0 flex-1 rounded-t-[4px] bg-primary/80"
+											}
+											style={
+												index === totalMonths - 1
+													? {
+															height: `${heightPercent(entry.hours)}%`,
+															borderRadius: "4px 4px 0 0",
+														}
+													: { height: `${heightPercent(entry.hours)}%` }
+											}
+										/>
+									))}
+								</div>
+								{average2025 && first2026Index > 0 ? (
+									<div
+										className="absolute z-10 border-t-2 border-dashed border-foreground/70"
+										style={{
+											left: 0,
+											width: `${(first2026Index / totalMonths) * 100}%`,
+											bottom: `${heightPercent(average2025.hours)}%`,
+										}}
+									/>
+								) : null}
+								{average2026 && first2026Index > 0 ? (
+									<div
+										className="absolute z-10 border-t-2 border-dashed border-foreground/70"
+										style={{
+											left: `${(first2026Index / totalMonths) * 100}%`,
+											width: `${((totalMonths - 1 - first2026Index) / totalMonths) * 100}%`,
+											bottom: `${heightPercent(average2026.hours)}%`,
+										}}
+									/>
+								) : null}
+								{peakIndex >= 0 ? (
+									<span
+										className="absolute hidden -translate-x-1/2 text-sm font-medium whitespace-nowrap tabular-nums sm:block"
+										style={{
+											left: `${centerPercent(peakIndex)}%`,
+											bottom: `calc(${heightPercent(insights.peak.hours)}% + 8px)`,
+										}}
+									>
+										{Math.round(insights.peak.hours)}h, {formatMonthYear(insights.peak.month)}
+									</span>
+								) : null}
+								{partialEntry ? (
+									<span
+										className="absolute hidden text-sm whitespace-nowrap tabular-nums sm:block"
+										style={{
+											right: 0,
+											bottom: `calc(${heightPercent(partialEntry.hours)}% + 8px)`,
+										}}
+									>
+										to {formatDayMonth(HEATMAP_SUMMARY.to)}
+									</span>
+								) : null}
+								{zeroEntry && zeroIndex >= 0 ? (
+									<span
+										className="absolute -translate-x-1/2 text-sm font-medium text-foreground/80 tabular-nums"
+										style={{
+											left: `${centerPercent(zeroIndex)}%`,
+											bottom: 6,
+										}}
+									>
+										0h
+									</span>
+								) : null}
+							</div>
+							<div className="relative mt-2 h-6 text-sm text-foreground/70">
+								<span
+									className="absolute -translate-x-1/2"
+									style={{ left: `${(first2026Index / totalMonths / 2) * 100}%` }}
+								>
+									2025
+								</span>
+								<span
+									className="absolute -translate-x-1/2"
+									style={{
+										left: `${((first2026Index + totalMonths) / totalMonths / 2) * 100}%`,
+									}}
+								>
+									2026
+								</span>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -352,12 +347,6 @@ export function MonthlySection() {
 							Peak {Math.round(insights.peak.hours)}h, {formatMonthYear(insights.peak.month)}
 						</span>
 					</li>
-					{zeroEntry ? (
-						<li className="flex items-center gap-2">
-							<span className="h-px w-3 shrink-0 bg-foreground/40" />
-							<span>Nothing in {formatMonthYearLong(zeroEntry.month)}</span>
-						</li>
-					) : null}
 					{partialEntry ? (
 						<li className="flex items-center gap-2">
 							<span className="h-3 w-3 shrink-0 border border-primary bg-foreground/5" />
@@ -367,14 +356,6 @@ export function MonthlySection() {
 							</span>
 						</li>
 					) : null}
-					{yearAverages.map((average) => (
-						<li key={average.label} className="flex items-center gap-2">
-							<span className="w-3 shrink-0 border-t border-dashed border-foreground/60" />
-							<span className="tabular-nums">
-								{average.label}: {average.hours.toFixed(1)}h per month
-							</span>
-						</li>
-					))}
 				</ul>
 				<figcaption className="mt-4 max-w-[70ch] text-foreground/70">
 					Monthly listening averaged {insights.average2025.toFixed(1)}h per month in 2025
@@ -433,8 +414,7 @@ export function MethodsSection({ snapshotDate }: { snapshotDate: string }) {
 						<span>In rotation: subscribed, with 25 or more episodes played.</span>
 						<span>Also subscribed: subscribed, with 2 to 24 episodes played.</span>
 						<span>
-							No longer subscribed: not subscribed now, with 13 or more episodes played or a starred
-							episode.
+							No longer subscribed: Unsubscribed, with 13 or more episodes played or a starred one.
 						</span>
 						<span>Subscribed, barely started: subscribed, with at most one episode played.</span>
 					</dd>
@@ -448,8 +428,8 @@ export function MethodsSection({ snapshotDate }: { snapshotDate: string }) {
 				<div className="grid gap-1 border-t border-foreground/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
 					<dt className="font-medium">Hours of audio</dt>
 					<dd className="text-foreground/75">
-						Position reached in each episode, capped at its length. It counts audio heard, not
-						wall-clock time.
+						Position reached in each episode, capped at its length. It measures audio covered,
+						including anything skipped, not time spent.
 					</dd>
 				</div>
 				<div className="grid gap-1 border-t border-foreground/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
