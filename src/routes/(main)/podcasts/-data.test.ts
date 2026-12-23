@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 
-import { MONTHLY_LISTENING_HOURS, PODCASTS } from "./-data";
+import {
+	HEATMAP_SUMMARY,
+	LIFETIME_LISTENED_SECONDS,
+	LIBRARY_TOTALS,
+	LISTENING_SINCE,
+	MONTHLY_LISTENING_HOURS,
+	PODCASTS,
+	TIME_SAVED_SECONDS,
+} from "./-data";
 
 /**
  * Guards the documented tier rule in -data.ts: placement must stay derivable
@@ -41,6 +49,50 @@ describe("PODCASTS listening snapshot", () => {
 			);
 			expect(counts).toEqual(counts.toSorted((a, b) => b - a));
 		}
+	});
+});
+
+describe("library totals and stats summary constants", () => {
+	test("library totals cover all 95 entries in the export", () => {
+		expect(LIBRARY_TOTALS).toEqual({
+			podcasts: 95,
+			podcastsWithProgress: 81,
+			progressEpisodes: 2090,
+			progressHours: 1182.6,
+			starredEpisodes: 8,
+		});
+	});
+
+	test("time saved breakdown and listening start match the stats summary", () => {
+		expect(TIME_SAVED_SECONDS).toEqual({
+			variableSpeed: 1_900_390,
+			trimSilence: 264_142,
+			skipping: 31_725,
+			autoSkipping: 18_998,
+		});
+		expect(LISTENING_SINCE).toBe("2018-10-11");
+		expect(LIFETIME_LISTENED_SECONDS).toBe(2_573_717);
+	});
+
+	test("heatmap summary matches the captured range and top day", () => {
+		expect(HEATMAP_SUMMARY).toEqual({
+			from: "2024-12-26",
+			to: "2026-12-22",
+			activeDays: 292,
+			topDay: { date: "2026-12-06", seconds: 27_090 },
+		});
+	});
+
+	test("every record carries a lastPlayed date or null", () => {
+		for (const record of PODCASTS) {
+			expect(record.lastPlayed === null || /^\d{4}-\d{2}-\d{2}$/.test(record.lastPlayed)).toBe(
+				true,
+			);
+		}
+		const syntax = PODCASTS.find((record) => record.title.startsWith("Syntax"));
+		expect(syntax?.lastPlayed).toBe("2026-12-14");
+		const dailyBrief = PODCASTS.find((record) => record.title === "The Daily Brief");
+		expect(dailyBrief?.lastPlayed).toBe("2026-12-22");
 	});
 });
 

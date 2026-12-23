@@ -4,6 +4,7 @@
  *
  * `progress_episodes` counts episodes with playback progress recorded;
  * `progress_hours` sums capped progress (min(playedUpTo, duration)).
+ * `lastPlayed` is the newest playback-interaction date recorded for the show.
  * Tiers are derived from listening evidence only:
  * subscribed & >=25 progress episodes = core; subscribed & >=2 = listened;
  * subscribed & <=1 = dormant; unsubscribed with >=13 progress episodes or a
@@ -19,6 +20,7 @@ export type PodcastListeningRecord = {
 	author: string;
 	tier: PodcastTier;
 	subscribedSince: string | null;
+	lastPlayed: string | null;
 	progressEpisodes: number;
 	progressHours: number;
 	starredEpisodes: number;
@@ -28,6 +30,37 @@ export const PODCAST_LISTENING_SNAPSHOT_DATE = "2026-12-23";
 
 /** Lifetime wall-clock listening total from Pocket Casts stats (seconds). */
 export const LIFETIME_LISTENED_SECONDS = 2_573_717;
+
+/** Seconds saved by playback features, from POST /user/stats/summary. */
+export const TIME_SAVED_SECONDS = {
+	variableSpeed: 1_900_390,
+	trimSilence: 264_142,
+	skipping: 31_725,
+	autoSkipping: 18_998,
+};
+
+/** Date listening started, from POST /user/stats/summary (timesStartedAt). */
+export const LISTENING_SINCE = "2018-10-11";
+
+/** Totals across every podcast in the library export, featured or not. */
+export const LIBRARY_TOTALS = {
+	podcasts: 95,
+	podcastsWithProgress: 81,
+	progressEpisodes: 2_090,
+	progressHours: 1182.6,
+	starredEpisodes: 8,
+};
+
+/** Daily-listening summary from POST /user/stats/heatmap. */
+export const HEATMAP_SUMMARY = {
+	from: "2024-12-26",
+	to: "2026-12-22",
+	activeDays: 292,
+	topDay: {
+		date: "2026-12-06",
+		seconds: 27_090,
+	},
+};
 
 /** Wall-clock listening hours per month, from the Pocket Casts stats heatmap. */
 export const MONTHLY_LISTENING_HOURS: { month: string; hours: number }[] = [
@@ -64,6 +97,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Wes Bos, Scott Tolinski & CJ Reynolds",
 		tier: "core",
 		subscribedSince: "2019-02-13",
+		lastPlayed: "2026-12-14",
 		progressEpisodes: 780,
 		progressHours: 588.5,
 		starredEpisodes: 1,
@@ -74,6 +108,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Zerodha",
 		tier: "core",
 		subscribedSince: "2025-07-09",
+		lastPlayed: "2026-12-22",
 		progressEpisodes: 324,
 		progressHours: 128.5,
 		starredEpisodes: 0,
@@ -84,6 +119,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Finshots",
 		tier: "core",
 		subscribedSince: "2026-02-02",
+		lastPlayed: "2026-12-15",
 		progressEpisodes: 156,
 		progressHours: 21.4,
 		starredEpisodes: 0,
@@ -94,6 +130,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Ken",
 		tier: "core",
 		subscribedSince: "2026-03-08",
+		lastPlayed: "2026-12-15",
 		progressEpisodes: 42,
 		progressHours: 8.9,
 		starredEpisodes: 0,
@@ -104,6 +141,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "PJ Vogt",
 		tier: "core",
 		subscribedSince: "2024-09-07",
+		lastPlayed: "2026-12-17",
 		progressEpisodes: 26,
 		progressHours: 20.1,
 		starredEpisodes: 2,
@@ -114,6 +152,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Economist",
 		tier: "listened",
 		subscribedSince: "2025-07-21",
+		lastPlayed: "2026-09-09",
 		progressEpisodes: 16,
 		progressHours: 5.7,
 		starredEpisodes: 0,
@@ -124,6 +163,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Hank Green",
 		tier: "listened",
 		subscribedSince: "2026-06-02",
+		lastPlayed: "2026-10-31",
 		progressEpisodes: 13,
 		progressHours: 7.2,
 		starredEpisodes: 0,
@@ -134,6 +174,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Kenny Sebastian",
 		tier: "listened",
 		subscribedSince: "2025-07-06",
+		lastPlayed: "2026-09-08",
 		progressEpisodes: 6,
 		progressHours: 5.7,
 		starredEpisodes: 0,
@@ -144,6 +185,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Ken",
 		tier: "listened",
 		subscribedSince: "2025-07-22",
+		lastPlayed: "2026-10-28",
 		progressEpisodes: 6,
 		progressHours: 7.4,
 		starredEpisodes: 0,
@@ -154,6 +196,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Hindu",
 		tier: "listened",
 		subscribedSince: "2025-12-18",
+		lastPlayed: "2026-04-02",
 		progressEpisodes: 3,
 		progressHours: 1.4,
 		starredEpisodes: 0,
@@ -164,6 +207,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Zerodha",
 		tier: "listened",
 		subscribedSince: "2026-06-09",
+		lastPlayed: "2026-09-18",
 		progressEpisodes: 3,
 		progressHours: 3.6,
 		starredEpisodes: 0,
@@ -174,6 +218,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Nikhil Kamath",
 		tier: "listened",
 		subscribedSince: "2025-03-04",
+		lastPlayed: "2026-12-17",
 		progressEpisodes: 3,
 		progressHours: 6.9,
 		starredEpisodes: 1,
@@ -184,6 +229,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Express Audio",
 		tier: "dormant",
 		subscribedSince: "2026-03-08",
+		lastPlayed: "2026-03-09",
 		progressEpisodes: 1,
 		progressHours: 0.4,
 		starredEpisodes: 0,
@@ -194,6 +240,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Gergely Orosz",
 		tier: "dormant",
 		subscribedSince: "2026-05-29",
+		lastPlayed: "2026-05-29",
 		progressEpisodes: 1,
 		progressHours: 1.3,
 		starredEpisodes: 0,
@@ -204,6 +251,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "ThePrimeagen",
 		tier: "dormant",
 		subscribedSince: "2026-02-04",
+		lastPlayed: "2026-08-27",
 		progressEpisodes: 1,
 		progressHours: 1.1,
 		starredEpisodes: 0,
@@ -214,6 +262,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Stripe",
 		tier: "dormant",
 		subscribedSince: "2026-12-13",
+		lastPlayed: null,
 		progressEpisodes: 0,
 		progressHours: 0.0,
 		starredEpisodes: 0,
@@ -224,6 +273,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Nikhil Kamath",
 		tier: "dormant",
 		subscribedSince: "2025-12-05",
+		lastPlayed: null,
 		progressEpisodes: 0,
 		progressHours: 0.0,
 		starredEpisodes: 0,
@@ -234,6 +284,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Philip DeFranco Show",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2021-06-07",
 		progressEpisodes: 141,
 		progressHours: 30.8,
 		starredEpisodes: 0,
@@ -244,6 +295,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Gimlet",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2023-11-19",
 		progressEpisodes: 114,
 		progressHours: 62.4,
 		starredEpisodes: 2,
@@ -254,6 +306,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Roman Mars",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2026-03-25",
 		progressEpisodes: 70,
 		progressHours: 31.3,
 		starredEpisodes: 0,
@@ -264,6 +317,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Vox Media Podcast Network",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2022-04-10",
 		progressEpisodes: 66,
 		progressHours: 26.7,
 		starredEpisodes: 1,
@@ -274,6 +328,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Roman Mars",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2022-06-16",
 		progressEpisodes: 57,
 		progressHours: 25.3,
 		starredEpisodes: 0,
@@ -284,6 +339,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Earwolf & Jenna Fischer and Angela Kinsey",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2021-05-29",
 		progressEpisodes: 45,
 		progressHours: 48.2,
 		starredEpisodes: 0,
@@ -294,6 +350,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Kent C. Dodds",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2022-02-21",
 		progressEpisodes: 30,
 		progressHours: 16.5,
 		starredEpisodes: 0,
@@ -304,6 +361,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Ben Orenstein and Adam Wathan",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2025-01-15",
 		progressEpisodes: 18,
 		progressHours: 19.6,
 		starredEpisodes: 0,
@@ -314,6 +372,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "Wondery",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: null,
 		progressEpisodes: 14,
 		progressHours: 5.1,
 		starredEpisodes: 0,
@@ -324,6 +383,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "HLTV",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2025-09-15",
 		progressEpisodes: 13,
 		progressHours: 21.1,
 		starredEpisodes: 0,
@@ -334,6 +394,7 @@ export const PODCASTS: PodcastListeningRecord[] = [
 		author: "The Guardian",
 		tier: "allTime",
 		subscribedSince: null,
+		lastPlayed: "2026-03-08",
 		progressEpisodes: 2,
 		progressHours: 1.1,
 		starredEpisodes: 1,
