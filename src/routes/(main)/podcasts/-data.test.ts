@@ -1,108 +1,135 @@
 import { describe, expect, test } from "vitest";
 
-import {
-	HEATMAP_SUMMARY,
-	LIFETIME_LISTENED_SECONDS,
-	LIBRARY_TOTALS,
-	LISTENING_SINCE,
-	MONTHLY_LISTENING_HOURS,
-	PODCASTS,
-	TIME_SAVED_SECONDS,
-} from "./-data";
+import { PODCASTS, PODCAST_LISTENING_YEAR, STARRED_EPISODES } from "./-data";
 
 /**
- * Guards the documented tier rule in -data.ts: placement must stay derivable
- * from listening evidence alone (progress episodes / starred), with each
- * tier ordered by progress descending.
+ * Guards the generated listening snapshot: subscribed shows only, ordered by
+ * episodes played in PODCAST_LISTENING_YEAR (interaction date, Asia/Kolkata)
+ * then title, with recent episodes already stripped of episode numbers.
  */
-describe("PODCASTS listening snapshot", () => {
-	test("has unique podcast uuids", () => {
-		const uuids = PODCASTS.map((record) => record.uuid);
+
+const EPISODE_NUMBER_PREFIX = /^\d{3,4}\s*[:,-]\s*/;
+const FORMER_SHOWS = ["Reply All", "Criminal", "Office Ladies"];
+
+const mostPlayed = PODCASTS.filter((podcast) => podcast.episodesThisYear >= 10);
+const alsoPlayed = PODCASTS.filter((podcast) => podcast.episodesThisYear < 10);
+
+describe("PODCASTS listening-year snapshot", () => {
+	test("is the 2026 snapshot with unique podcast uuids", () => {
+		expect(PODCAST_LISTENING_YEAR).toBe(2026);
+		const uuids = PODCASTS.map((podcast) => podcast.uuid);
 		expect(new Set(uuids).size).toBe(uuids.length);
-	});
-
-	test("core tier is subscribed shows with at least 25 progress episodes", () => {
-		for (const record of PODCASTS.filter((entry) => entry.tier === "core")) {
-			expect(record.subscribedSince).not.toBeNull();
-			expect(record.progressEpisodes).toBeGreaterThanOrEqual(25);
+		for (const podcast of PODCASTS) {
+			expect(podcast.author.length).toBeGreaterThan(0);
+			expect(podcast.episodesThisYear).toBeGreaterThanOrEqual(1);
+			expect(podcast.title).not.toContain(" - ");
 		}
 	});
 
-	test("dormant tier is subscribed shows with at most 1 progress episode", () => {
-		for (const record of PODCASTS.filter((entry) => entry.tier === "dormant")) {
-			expect(record.subscribedSince).not.toBeNull();
-			expect(record.progressEpisodes).toBeLessThanOrEqual(1);
+	test("is ordered by episodes this year descending, then title", () => {
+		const expected = PODCASTS.toSorted((a, b) => {
+			if (a.episodesThisYear !== b.episodesThisYear) {
+				return b.episodesThisYear - a.episodesThisYear;
+			}
+			if (a.title < b.title) {
+				return -1;
+			}
+			if (a.title > b.title) {
+				return 1;
+			}
+			return 0;
+		});
+		expect(PODCASTS).toEqual(expected);
+	});
+
+	test("most played (>= 10 episodes) is the expected five shows with exact counts", () => {
+		expect(
+			mostPlayed.map((podcast) => ({
+				title: podcast.title,
+				episodesThisYear: podcast.episodesThisYear,
+			})),
+		).toEqual([
+			{ title: "The Daily Brief", episodesThisYear: 232 },
+			{ title: "Finshots Daily", episodesThisYear: 156 },
+			{ title: "Syntax", episodesThisYear: 94 },
+			{ title: "Daybreak", episodesThisYear: 43 },
+			{ title: "Humans", episodesThisYear: 16 },
+		]);
+	});
+
+	test("also played is the remaining shows, each with 1 to 9 episodes", () => {
+		expect(mostPlayed.length + alsoPlayed.length).toBe(PODCASTS.length);
+		for (const podcast of alsoPlayed) {
+			expect(podcast.episodesThisYear).toBeGreaterThanOrEqual(1);
+			expect(podcast.episodesThisYear).toBeLessThan(10);
 		}
 	});
 
-	test("all-time tier is unsubscribed shows with heavy history or a starred episode", () => {
-		for (const record of PODCASTS.filter((entry) => entry.tier === "allTime")) {
-			expect(record.subscribedSince).toBeNull();
-			expect(record.progressEpisodes >= 13 || record.starredEpisodes > 0).toBe(true);
+	test("every show has 1 to 3 recent episodes with unique uuids and non-empty titles", () => {
+		for (const podcast of PODCASTS) {
+			expect(podcast.recentEpisodes.length).toBeGreaterThanOrEqual(1);
+			expect(podcast.recentEpisodes.length).toBeLessThanOrEqual(3);
+			const uuids = podcast.recentEpisodes.map((episode) => episode.uuid);
+			expect(new Set(uuids).size).toBe(uuids.length);
+			for (const episode of podcast.recentEpisodes) {
+				expect(episode.title.trim().length).toBeGreaterThan(0);
+			}
 		}
 	});
 
-	test("records are ordered by progress episodes descending within each tier", () => {
-		for (const tier of ["core", "listened", "dormant", "allTime"] as const) {
-			const counts = PODCASTS.filter((entry) => entry.tier === tier).map(
-				(entry) => entry.progressEpisodes,
-			);
-			expect(counts).toEqual(counts.toSorted((a, b) => b - a));
+	test("recent episodes include finished ones recorded without playback progress", () => {
+		const humans = PODCASTS.find((podcast) => podcast.title === "Humans");
+		expect(humans?.recentEpisodes.map((episode) => episode.title)).toEqual([
+			"Kal McRaven: You Have to Be So Delusional And Egotistical",
+			"T-Pain Doesn't Forget",
+			"Sam Forstag Might Be My Congressman",
+		]);
+	});
+
+	test("no episode title begins with an episode number", () => {
+		const episodeTitles = [
+			...PODCASTS.flatMap((podcast) => podcast.recentEpisodes.map((episode) => episode.title)),
+			...STARRED_EPISODES.map((episode) => episode.title),
+		];
+		for (const title of episodeTitles) {
+			expect(EPISODE_NUMBER_PREFIX.test(title)).toBe(false);
+		}
+	});
+
+	test("no former show appears anywhere in the snapshot", () => {
+		const snapshot = JSON.stringify({ PODCASTS, STARRED_EPISODES });
+		for (const show of FORMER_SHOWS) {
+			expect(snapshot).not.toContain(show);
 		}
 	});
 });
 
-describe("library totals and stats summary constants", () => {
-	test("library totals cover all 95 entries in the export", () => {
-		expect(LIBRARY_TOTALS).toEqual({
-			podcasts: 95,
-			podcastsWithProgress: 81,
-			progressEpisodes: 2090,
-			progressHours: 1182.6,
-			starredEpisodes: 8,
-		});
-	});
+describe("STARRED_EPISODES", () => {
+	test("has the 4 starred episodes from currently subscribed shows", () => {
+		expect(STARRED_EPISODES).toHaveLength(4);
+		const uuids = STARRED_EPISODES.map((episode) => episode.uuid);
+		expect(new Set(uuids).size).toBe(uuids.length);
+		expect([...uuids].toSorted()).toEqual(
+			[
+				"077f5e48-d8ef-4fd2-9707-5151520bc98c",
+				"27a1d677-ac34-4c51-84a6-58f9fc98eb84",
+				"60cba212-cd88-4f62-808f-e9abb24b8154",
+				"dc5486f7-05ab-4b4e-b71c-4e5db9ee3453",
+			].toSorted(),
+		);
 
-	test("time saved breakdown and listening start match the stats summary", () => {
-		expect(TIME_SAVED_SECONDS).toEqual({
-			variableSpeed: 1_900_390,
-			trimSilence: 264_142,
-			skipping: 31_725,
-			autoSkipping: 18_998,
-		});
-		expect(LISTENING_SINCE).toBe("2018-10-11");
-		expect(LIFETIME_LISTENED_SECONDS).toBe(2_573_717);
-	});
-
-	test("heatmap summary matches the captured range and top day", () => {
-		expect(HEATMAP_SUMMARY).toEqual({
-			from: "2024-12-26",
-			to: "2026-12-22",
-			activeDays: 292,
-			topDay: { date: "2026-12-06", seconds: 27_090 },
-		});
-	});
-
-	test("every record carries a lastPlayed date or null", () => {
-		for (const record of PODCASTS) {
-			expect(record.lastPlayed === null || /^\d{4}-\d{2}-\d{2}$/.test(record.lastPlayed)).toBe(
-				true,
-			);
+		const byShow = new Map<string, number>();
+		for (const episode of STARRED_EPISODES) {
+			expect(episode.title.trim().length).toBeGreaterThan(0);
+			expect(episode.podcastTitle.length).toBeGreaterThan(0);
+			byShow.set(episode.podcastTitle, (byShow.get(episode.podcastTitle) ?? 0) + 1);
 		}
-		const syntax = PODCASTS.find((record) => record.title.startsWith("Syntax"));
-		expect(syntax?.lastPlayed).toBe("2026-12-14");
-		const dailyBrief = PODCASTS.find((record) => record.title === "The Daily Brief");
-		expect(dailyBrief?.lastPlayed).toBe("2026-12-22");
-	});
-});
-
-describe("MONTHLY_LISTENING_HOURS", () => {
-	test("covers two years of months with non-negative hours", () => {
-		expect(MONTHLY_LISTENING_HOURS).toHaveLength(24);
-		for (const entry of MONTHLY_LISTENING_HOURS) {
-			expect(entry.hours).toBeGreaterThanOrEqual(0);
-		}
-		expect(MONTHLY_LISTENING_HOURS[0]?.month).toBe("2025-01");
-		expect(MONTHLY_LISTENING_HOURS.at(-1)?.month).toBe("2026-12");
+		expect(
+			[...byShow.entries()].toSorted((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+		).toEqual([
+			["Search Engine", 2],
+			["Syntax", 1],
+			["WTF is with Nikhil Kamath", 1],
+		]);
 	});
 });
