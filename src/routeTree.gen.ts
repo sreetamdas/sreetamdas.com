@@ -20,6 +20,7 @@ import { Route as mainBlogRouteRouteImport } from './routes/(main)/blog/route'
 import { Route as mainKarmaRouteRouteImport } from './routes/(main)/karma/route'
 import { Route as mainKeebsRouteRouteImport } from './routes/(main)/keebs/route'
 import { Route as mainNewsletterRouteRouteImport } from './routes/(main)/newsletter/route'
+import { Route as mainPodcastsRouteRouteImport } from './routes/(main)/podcasts/route'
 import { Route as mainRwcRouteRouteImport } from './routes/(main)/rwc/route'
 import { Route as mainStatsRouteRouteImport } from './routes/(main)/stats/route'
 import { Route as pureFancyPantsRouteRouteImport } from './routes/(pure)/fancy-pants/route'
@@ -101,6 +102,11 @@ const mainKeebsRouteRoute = mainKeebsRouteRouteImport.update({
 const mainNewsletterRouteRoute = mainNewsletterRouteRouteImport.update({
   id: '/newsletter',
   path: '/newsletter',
+  getParentRoute: () => mainRouteRoute,
+} as any)
+const mainPodcastsRouteRoute = mainPodcastsRouteRouteImport.update({
+  id: '/podcasts',
+  path: '/podcasts',
   getParentRoute: () => mainRouteRoute,
 } as any)
 const mainRwcRouteRoute = mainRwcRouteRouteImport.update({
@@ -265,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/karma': typeof mainKarmaRouteRoute
   '/keebs': typeof mainKeebsRouteRoute
   '/newsletter': typeof mainNewsletterRouteRouteWithChildren
+  '/podcasts': typeof mainPodcastsRouteRoute
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByTo {
   '/about': typeof mainAboutRouteRoute
   '/karma': typeof mainKarmaRouteRoute
   '/keebs': typeof mainKeebsRouteRoute
+  '/podcasts': typeof mainPodcastsRouteRoute
   '/rwc': typeof mainRwcRouteRoute
   '/stats': typeof mainStatsRouteRoute
   '/fancy-pants': typeof pureFancyPantsRouteRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/(main)/karma': typeof mainKarmaRouteRoute
   '/(main)/keebs': typeof mainKeebsRouteRoute
   '/(main)/newsletter': typeof mainNewsletterRouteRouteWithChildren
+  '/(main)/podcasts': typeof mainPodcastsRouteRoute
   '/(main)/rwc': typeof mainRwcRouteRoute
   '/(main)/stats': typeof mainStatsRouteRoute
   '/(pure)/fancy-pants': typeof pureFancyPantsRouteRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/karma'
     | '/keebs'
     | '/newsletter'
+    | '/podcasts'
     | '/rwc'
     | '/stats'
     | '/fancy-pants'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/karma'
     | '/keebs'
+    | '/podcasts'
     | '/rwc'
     | '/stats'
     | '/fancy-pants'
@@ -466,6 +477,7 @@ export interface FileRouteTypes {
     | '/(main)/karma'
     | '/(main)/keebs'
     | '/(main)/newsletter'
+    | '/(main)/podcasts'
     | '/(main)/rwc'
     | '/(main)/stats'
     | '/(pure)/fancy-pants'
@@ -594,6 +606,13 @@ declare module '@tanstack/react-router' {
       path: '/newsletter'
       fullPath: '/newsletter'
       preLoaderRoute: typeof mainNewsletterRouteRouteImport
+      parentRoute: typeof mainRouteRoute
+    }
+    '/(main)/podcasts': {
+      id: '/(main)/podcasts'
+      path: '/podcasts'
+      fullPath: '/podcasts'
+      preLoaderRoute: typeof mainPodcastsRouteRouteImport
       parentRoute: typeof mainRouteRoute
     }
     '/(main)/rwc': {
@@ -854,6 +873,7 @@ interface mainRouteRouteChildren {
   mainKarmaRouteRoute: typeof mainKarmaRouteRoute
   mainKeebsRouteRoute: typeof mainKeebsRouteRoute
   mainNewsletterRouteRoute: typeof mainNewsletterRouteRouteWithChildren
+  mainPodcastsRouteRoute: typeof mainPodcastsRouteRoute
   mainRwcRouteRoute: typeof mainRwcRouteRoute
   mainStatsRouteRoute: typeof mainStatsRouteRoute
   mainSplatRoute: typeof mainSplatRoute
@@ -868,6 +888,7 @@ const mainRouteRouteChildren: mainRouteRouteChildren = {
   mainKarmaRouteRoute: mainKarmaRouteRoute,
   mainKeebsRouteRoute: mainKeebsRouteRoute,
   mainNewsletterRouteRoute: mainNewsletterRouteRouteWithChildren,
+  mainPodcastsRouteRoute: mainPodcastsRouteRoute,
   mainRwcRouteRoute: mainRwcRouteRoute,
   mainStatsRouteRoute: mainStatsRouteRoute,
   mainSplatRoute: mainSplatRoute,
