@@ -414,7 +414,7 @@ export function MethodsSection({ snapshotDate }: { snapshotDate: string }) {
 						<span>In rotation: subscribed, with 25 or more episodes played.</span>
 						<span>Also subscribed: subscribed, with 2 to 24 episodes played.</span>
 						<span>
-							No longer subscribed: Unsubscribed, with 13 or more episodes played or a starred one.
+							No longer subscribed: unsubscribed, with 13 or more episodes played or a starred one.
 						</span>
 						<span>Subscribed, barely started: subscribed, with at most one episode played.</span>
 					</dd>
