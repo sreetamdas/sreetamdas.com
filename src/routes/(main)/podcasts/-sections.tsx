@@ -433,6 +433,13 @@ export function MethodsSection({ snapshotDate }: { snapshotDate: string }) {
 					</dd>
 				</div>
 				<div className="grid gap-1 border-t border-foreground/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+					<dt className="font-medium">Average per episode</dt>
+					<dd className="text-foreground/75">
+						Hours of audio divided by episodes played. It is how far into each episode playback got,
+						not how long the episodes are.
+					</dd>
+				</div>
+				<div className="grid gap-1 border-t border-foreground/15 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
 					<dt className="font-medium">Lifetime and monthly figures</dt>
 					<dd className="text-foreground/75">
 						Wall-clock time from Pocket Casts stats. The monthly chart covers the period shown in
