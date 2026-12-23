@@ -16,6 +16,7 @@ import {
 	barWidthPercent,
 	buildWaterfall,
 	formatCount,
+	formatDayMonth,
 	formatDaysHours,
 	formatDaysHoursLong,
 	formatFullDate,
@@ -28,6 +29,7 @@ import {
 	getMonthlyInsights,
 	getTopShowsByProgressHours,
 	getYearAverages,
+	inclusiveDays,
 	sharePercent,
 	summarizeTopShows,
 	totalTimeSavedSeconds,
@@ -221,6 +223,15 @@ describe("formatting", () => {
 	test("minute numerals are rounded whole minutes", () => {
 		expect(formatMinutes(45.27)).toBe("45 min");
 		expect(formatMinutes(138)).toBe("138 min");
+	});
+
+	test("day and short month format for the partial December label", () => {
+		expect(formatDayMonth("2026-12-22")).toBe("22 Dec");
+		expect(formatDayMonth("2026-12-06")).toBe("6 Dec");
+	});
+
+	test("heatmap range spans 727 days inclusive", () => {
+		expect(inclusiveDays(HEATMAP_SUMMARY.from, HEATMAP_SUMMARY.to)).toBe(727);
 	});
 
 	test("snapshot date prints in full", () => {

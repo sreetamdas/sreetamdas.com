@@ -138,6 +138,11 @@ export function formatCount(value: number): string {
 	return countFormatter.format(value);
 }
 
+export function formatDayMonth(isoDate: string): string {
+	const month = MONTH_NAMES[Number(isoDate.slice(5, 7)) - 1] ?? "";
+	return `${Number(isoDate.slice(8, 10))} ${month}`;
+}
+
 export function formatMonthYear(isoDate: string): string {
 	const month = MONTH_NAMES[Number(isoDate.slice(5, 7)) - 1] ?? "";
 	return `${month} ${isoDate.slice(0, 4)}`;
@@ -301,6 +306,12 @@ export function barWidthPercent(value: number, max: number): number {
 		return 0;
 	}
 	return Math.min(100, Math.max(2, (value / max) * 100));
+}
+
+export function inclusiveDays(fromIso: string, toIso: string): number {
+	const from = Date.parse(`${fromIso}T00:00:00Z`);
+	const to = Date.parse(`${toIso}T00:00:00Z`);
+	return Math.round((to - from) / 86_400_000) + 1;
 }
 
 export function artworkUrl(uuid: string): string {
